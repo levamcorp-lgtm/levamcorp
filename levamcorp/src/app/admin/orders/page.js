@@ -624,6 +624,169 @@ function AdminOrdersInner() {
     setTimeout(()=>w.print(),600)
   }
 
+  // Where the pallet is actually going — often not the client's own billing address (e.g. a
+  // prep center or FBA warehouse). order.confirmed_address is what the client entered when
+  // they confirmed the order's fulfillment details; that's the real destination. Falls back
+  // to the client's own address only when nothing more specific was ever captured.
+  const shipToFor = (order, c) => ({
+    name: c?.business_name || 'Client',
+    attn: c?.contact_name || '',
+    address: order.confirmed_address || c?.address || '',
+    phone: order.confirmed_phone || c?.phone || '',
+  })
+
+  const printDeliveryNote = (order) => {
+    const c = clientFor(order)
+    const items = order.order_items || []
+    const to = shipToFor(order, c)
+    const pallets = order.shipment_pallets || 1
+    const totalUnits = items.reduce((s,i)=>s+(parseInt(i.quantity)||0),0)
+    const html = `<!DOCTYPE html><html><head><title>Delivery Note ${order.order_number}</title><style>
+      body{font-family:-apple-system,Arial,sans-serif;color:#08090b;padding:40px;font-size:13px;max-width:820px;margin:0 auto}
+      table{width:100%;border-collapse:collapse}
+      th{text-align:left;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:#ffffff;background:#08090b;padding:10px 12px}
+      th.num{text-align:right}
+      td{padding:12px;border-bottom:1px solid rgba(8,9,11,.08);font-size:13px;vertical-align:top}
+      td.num{text-align:right;font-weight:700;white-space:nowrap}
+      @media print{body{padding:0}}
+    </style></head><body>
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #08090b;padding-bottom:16px">
+        <img src="https://www.levamcorp.com/levamcorp-logo_1.png" style="height:50px" alt="Levam Corp" />
+        <div style="text-align:right">
+          <div style="font-family:monospace;font-size:10px;letter-spacing:3px;color:#8a8782;text-transform:uppercase">Doral, FL &middot; Warehouse</div>
+          <div style="font-size:22px;font-weight:700;letter-spacing:-0.3px;margin-top:2px">DELIVERY NOTE</div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:20px 0">
+        <div style="border-left:3px solid #2F7DF6;padding-left:10px"><div style="font-family:monospace;font-size:9px;font-weight:700;letter-spacing:1.5px;color:#8b909a;text-transform:uppercase">Order / PO #</div><div style="font-size:14px;font-weight:700;margin-top:2px">${order.order_number}</div></div>
+        <div style="border-left:3px solid #2F7DF6;padding-left:10px"><div style="font-family:monospace;font-size:9px;font-weight:700;letter-spacing:1.5px;color:#8b909a;text-transform:uppercase">Delivery Date</div><div style="font-size:14px;font-weight:700;margin-top:2px">${order.eta ? fmtL(order.eta) : fmtL(new Date())}</div></div>
+        <div style="border-left:3px solid #2F7DF6;padding-left:10px"><div style="font-family:monospace;font-size:9px;font-weight:700;letter-spacing:1.5px;color:#8b909a;text-transform:uppercase">Pallets</div><div style="font-size:14px;font-weight:700;margin-top:2px">${pallets} of ${pallets}</div></div>
+        <div style="border-left:3px solid #2F7DF6;padding-left:10px"><div style="font-family:monospace;font-size:9px;font-weight:700;letter-spacing:1.5px;color:#8b909a;text-transform:uppercase">Shipped Via</div><div style="font-size:14px;font-weight:700;margin-top:2px">${order.shipment_notes || 'Freight / LTL'}</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:22px">
+        <div style="border:1.5px solid #e2e4e9;border-radius:8px;padding:12px 16px 14px">
+          <div style="font-family:monospace;font-size:9.5px;font-weight:700;letter-spacing:2px;color:#2F7DF6;text-transform:uppercase">Shipped From</div>
+          <div style="font-size:15px;font-weight:700;margin-top:5px">Levam Corp Distributors</div>
+          <div style="font-size:12.5px;color:#47505e;margin-top:3px;line-height:1.5">6315 NW 99th Ave<br/>Doral, FL 33178<br/>(786) 878-4122 &middot; partners@levamcorp.com</div>
+        </div>
+        <div style="border:1.5px solid #e2e4e9;border-radius:8px;padding:12px 16px 14px">
+          <div style="font-family:monospace;font-size:9.5px;font-weight:700;letter-spacing:2px;color:#2F7DF6;text-transform:uppercase">Shipped To</div>
+          <div style="font-size:15px;font-weight:700;margin-top:5px">${to.name}</div>
+          <div style="font-size:12.5px;color:#47505e;margin-top:3px;line-height:1.5">${to.attn ? `Attn: ${to.attn}<br/>` : ''}${to.address || '—'}${to.phone ? `<br/>${to.phone}` : ''}</div>
+        </div>
+      </div>
+      <table><thead><tr><th style="width:14%">Pallet</th><th>Description</th><th class="num" style="width:16%">Quantity</th></tr></thead>
+      <tbody>${items.map(it=>`<tr><td>1 of ${pallets}</td><td><strong style="color:#08090b">${it.product_name}</strong>${it.product_sku?`<div style="font-size:11px;color:#8b909a;margin-top:2px">SKU ${it.product_sku}</div>`:''}</td><td class="num">${it.quantity} units</td></tr>`).join('') || `<tr><td colspan="3" style="text-align:center;color:#8b909a">No line items on this order</td></tr>`}</tbody></table>
+      <div style="display:flex;justify-content:flex-end;margin:16px 0 26px">
+        <div style="width:260px">
+          <div style="display:flex;justify-content:space-between;padding:7px 0;font-size:13px;color:#47505e"><span>Total pallets</span><span>${pallets}</span></div>
+          <div style="display:flex;justify-content:space-between;border-top:2px solid #08090b;margin-top:4px;padding-top:10px;font-size:16px;font-weight:700"><span>Total units</span><span>${totalUnits}</span></div>
+        </div>
+      </div>
+      <div style="font-size:10.5px;color:#8b909a;background:#f7f8fa;border-radius:6px;padding:10px 14px;margin-bottom:24px">This delivery note confirms the contents shipped under order ${order.order_number}. Please inspect the pallet(s) upon arrival — any damage or shortage must be noted on this form and reported to Levam Corp Distributors within 48 hours of delivery per our standard terms.</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-bottom:20px">
+        <div><div style="border-bottom:1.4px solid #16181d;height:38px"></div><label style="display:block;margin-top:5px;font-family:monospace;font-size:9px;font-weight:700;letter-spacing:1.5px;color:#8b909a;text-transform:uppercase">Received By (Print Name)</label></div>
+        <div><div style="border-bottom:1.4px solid #16181d;height:38px"></div><label style="display:block;margin-top:5px;font-family:monospace;font-size:9px;font-weight:700;letter-spacing:1.5px;color:#8b909a;text-transform:uppercase">Signature &amp; Date</label></div>
+      </div>
+      <div style="border-top:1px solid #e2e4e9;padding-top:12px;font-size:9.5px;color:#8b909a;text-align:center">Levam Corp Distributors &middot; 6315 NW 99th Ave, Doral, FL 33178 &middot; (786) 878-4122 &middot; www.levamcorp.com</div>
+    </body></html>`
+    const w = window.open('','_blank')
+    w.document.write(html)
+    w.document.close()
+    setTimeout(()=>w.print(),600)
+  }
+
+  // Ported from a 4x2in prototype that was tested and confirmed separately (correct
+  // orientation, margins, pure black/white for thermal printing) — reusing that exact
+  // structure here rather than a fresh layout, since a from-scratch rewrite of this one
+  // overflowed its own box the first time (SHIP TO grew to 3 lines with a real company
+  // name + attn line and pushed Contents past the bottom of the label).
+  const printPalletLabel = (order) => {
+    const c = clientFor(order)
+    const items = order.order_items || []
+    const to = shipToFor(order, c)
+    const pallets = order.shipment_pallets || 1
+    const totalUnits = items.reduce((s,i)=>s+(parseInt(i.quantity)||0),0)
+    const shown = items.slice(0,2)
+    const extra = items.length - shown.length
+    const productHtml = shown.map(it=>it.product_name).join('<br/>') + (extra>0?`<br/>+${extra} more item${extra>1?'s':''}`:'') || 'See delivery note'
+    const BAR_WIDTHS = [2,1,3,1,2,4,1,2,1,5,2,1,3,1,2,1,4,2,1,3,1,2,5,1,2,1,3,2,1,4,1,2,3,1,2,1,5,2,1,3,1,2,4,1,2]
+    const barcode = BAR_WIDTHS.map((w,i)=>`<div style="width:${w}px;background:#08090b;margin-right:0.7px;height:${50+((i*37)%50)}%"></div>`).join('')
+    const labelHtml = (n) => `<div style="width:4in;height:2in;background:#fff;border:1.6px solid #08090b;padding:0.14in;display:flex;flex-direction:column;font-family:Helvetica,Arial,sans-serif;color:#08090b;box-sizing:border-box;page-break-after:always">
+        <div style="display:flex;align-items:center;justify-content:space-between;background:#08090b;border-radius:3px;padding:0.04in 0.08in;margin-bottom:0.055in">
+          <img src="https://www.levamcorp.com/levamcorp-logo_1.png" style="height:0.16in;filter:brightness(0) invert(1)" alt="Levam Corp" />
+          <div style="text-align:right;font-family:monospace;font-size:6px;letter-spacing:0.6px;line-height:1.25;color:#fff"><b>FROM</b> Levam Corp Distributors<br/>6315 NW 99th Ave, Doral, FL 33178</div>
+        </div>
+        <div style="flex:1;display:grid;grid-template-columns:1.12fr 1fr;gap:0.1in;min-height:0">
+          <div style="display:flex;flex-direction:column;gap:0.045in;min-height:0">
+            <div style="border:1.3px solid #08090b;border-radius:3px;padding:0.025in 0.06in 0.035in">
+              <span style="font-family:monospace;font-size:5.6px;font-weight:700;letter-spacing:1px;color:#08090b;text-transform:uppercase;display:block">Ship To</span>
+              <div style="font-weight:700;line-height:1.12;margin-top:1px;font-size:9.5px">${to.name}${to.attn?`<br/>Attn: ${to.attn}`:''}<br/>${to.address||''}</div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.06in">
+              <div style="border:1.3px solid #08090b;border-radius:3px;padding:0.025in 0.06in 0.035in"><span style="font-family:monospace;font-size:5.6px;font-weight:700;letter-spacing:1px;color:#08090b;text-transform:uppercase;display:block">Pallet</span><div style="font-weight:700;margin-top:1px;font-size:7.5px">${n} of ${pallets}</div></div>
+              <div style="border:1.3px solid #08090b;border-radius:3px;padding:0.025in 0.06in 0.035in"><span style="font-family:monospace;font-size:5.6px;font-weight:700;letter-spacing:1px;color:#08090b;text-transform:uppercase;display:block">Date</span><div style="font-weight:700;margin-top:1px;font-size:7.5px">${fmt(new Date())}</div></div>
+            </div>
+            <div style="border:1.3px solid #08090b;border-radius:3px;padding:0.025in 0.06in 0.035in"><span style="font-family:monospace;font-size:5.6px;font-weight:700;letter-spacing:1px;color:#08090b;text-transform:uppercase;display:block">PO / Order #</span><div style="font-weight:700;margin-top:1px;font-size:8.3px">${order.order_number}</div></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:0.045in;min-height:0">
+            <div style="flex:1;min-height:0;border:1.3px solid #08090b;border-radius:3px;padding:0.025in 0.06in 0.035in;overflow:hidden">
+              <span style="font-family:monospace;font-size:5.6px;font-weight:700;letter-spacing:1px;color:#08090b;text-transform:uppercase;display:block">Product</span>
+              <div style="font-weight:700;line-height:1.2;margin-top:1px;font-size:7.4px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical">${productHtml}</div>
+            </div>
+            <div style="border:1.3px solid #08090b;border-radius:3px;padding:0.025in 0.06in 0.035in"><span style="font-family:monospace;font-size:5.6px;font-weight:700;letter-spacing:1px;color:#08090b;text-transform:uppercase;display:block">Quantity</span><div style="font-weight:700;margin-top:1px;font-size:15px">${totalUnits} units</div></div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-top:0.05in;border-top:1px solid #08090b;padding-top:0.04in">
+          <div style="display:flex;align-items:flex-end;height:0.2in">${barcode}</div>
+          <div style="font-family:monospace;font-size:6.2px;font-weight:700;letter-spacing:0.8px;color:#08090b;border:1.2px solid #08090b;border-radius:3px;padding:1.5px 5px;text-transform:uppercase">Handle with care</div>
+        </div>
+      </div>`
+    const html = `<!DOCTYPE html><html><head><title>Pallet Label ${order.order_number}</title><style>
+      @page{size:4in 2in;margin:0}
+      body{margin:0}
+      @media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+    </style></head><body>${Array.from({length:pallets},(_,i)=>labelHtml(i+1)).join('')}</body></html>`
+    const w = window.open('','_blank')
+    w.document.write(html)
+    w.document.close()
+    setTimeout(()=>w.print(),600)
+  }
+
+  const printCreditCardAuth = (order) => {
+    const c = clientFor(order)
+    const html = `<!DOCTYPE html><html><head><title>Credit Card Authorization — ${order.order_number}</title><style>
+      body{font-family:Helvetica,Arial,sans-serif;color:#16181d;font-size:10.5px;line-height:1.45;padding:0.35in 0.6in;max-width:7.5in;margin:0 auto}
+      .box{border:2.5px solid #08090b;border-radius:4px;padding:7px 10px 9px;margin-bottom:8px}
+      .lbl{font-family:monospace;font-size:9px;font-weight:700;letter-spacing:2px;color:#08090b;text-transform:uppercase}
+      .line{border-bottom:1px solid #16181d;height:20px;margin-top:3px}
+      .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+      .grid4{display:grid;grid-template-columns:1.3fr .8fr .8fr .9fr;gap:14px}
+      @media print{body{padding:0}}
+    </style></head><body>
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #08090b;padding-bottom:14px;margin-bottom:16px">
+        <img src="https://www.levamcorp.com/levamcorp-logo_1.png" style="height:54px" alt="Levam Corp" />
+        <div style="text-align:right;font-size:9.5px;color:#47505e;line-height:1.55"><strong style="color:#08090b;font-size:11px;display:block">Levam Corp Distributors</strong>6315 NW 99th Ave, Doral, FL 33178<br/>(786) 878-4122 &middot; partners@levamcorp.com</div>
+      </div>
+      <div style="text-align:center;margin-bottom:18px"><h1 style="margin:0;font-size:18px;font-weight:700">CREDIT CARD AUTHORIZATION FORM</h1><p style="margin:4px 0 0;font-size:10px;color:#6b7280">Please complete, sign, and return this form with the required attachments before this order is processed.</p></div>
+      <div class="box"><span class="lbl">Cardholder &amp; Order</span><div class="grid2" style="margin-top:6px"><div><div style="font-size:9px;color:#8b909a">Full legal name</div><div style="font-weight:700">${c?.contact_name||''}</div></div><div><div style="font-size:9px;color:#8b909a">Company</div><div style="font-weight:700">${c?.business_name||''}</div></div></div></div>
+      <div class="box"><span class="lbl">Card Information</span><div class="grid4" style="margin-top:8px"><div><div class="lbl" style="font-size:8px">Card Number</div><div class="line"></div></div><div><div class="lbl" style="font-size:8px">Exp (MM/YY)</div><div class="line"></div></div><div><div class="lbl" style="font-size:8px">CVV</div><div class="line"></div></div><div><div class="lbl" style="font-size:8px">Billing ZIP</div><div class="line"></div></div></div></div>
+      <div class="box"><span class="lbl">Transaction</span><div class="grid2" style="margin-top:6px"><div><div style="font-size:9px;color:#8b909a">Order / Invoice #</div><div style="font-weight:700">${order.order_number}</div></div><div><div style="font-size:9px;color:#8b909a">Amount to charge</div><div style="font-weight:700">${money(order.total)}</div></div></div></div>
+      <div style="font-size:9.3px;color:#3f3d39;line-height:1.55;background:#f7f8fa;border:1px solid #e2e4e9;border-radius:6px;padding:10px 12px;margin-bottom:14px">
+        <p style="margin:0 0 6px">I, the undersigned, certify that I am the authorized holder of the credit/debit card described above, and I hereby authorize <strong>Levam Corp Distributors</strong> to charge the card listed above for order ${order.order_number} in the amount of ${money(order.total)}.</p>
+        <p style="margin:0 0 6px">I understand and agree that <strong>all sales are final</strong>. No chargebacks will be accepted for an order authorized under this form; I agree to resolve any dispute directly with Levam Corp Distributors before contacting my card issuer.</p>
+        <p style="margin:0">I understand that providing false or stolen card information, or disputing a legitimate authorized charge in bad faith, may be reported and pursued as fraud under applicable law.</p>
+      </div>
+      <div class="grid2" style="margin-bottom:16px"><div><div class="line" style="height:30px"></div><label class="lbl" style="font-size:8px;display:block;margin-top:4px">Cardholder Signature</label></div><div><div class="line" style="height:30px"></div><label class="lbl" style="font-size:8px;display:block;margin-top:4px">Date</label></div></div>
+      <div class="box"><span class="lbl">Required Attachments</span><div style="margin-top:6px;font-size:10px;display:flex;flex-direction:column;gap:5px"><div>☐ <strong>Government-issued photo ID</strong> matching the cardholder name above.</div><div>☐ <strong>Copy of the card (front)</strong> with all digits except the last 4 covered.</div></div></div>
+      <div style="text-align:center;font-size:9px;color:#8b909a;margin-top:10px">Levam Corp Distributors &middot; 6315 NW 99th Ave, Doral, FL 33178 &middot; partners@levamcorp.com</div>
+    </body></html>`
+    const w = window.open('','_blank')
+    w.document.write(html)
+    w.document.close()
+    setTimeout(()=>w.print(),600)
+  }
+
   const exportCSV = (list) => {
     const header = ['Order number','Date','Client','Contact','Items','Units','Amount','Payment','Stage']
     const rows = list.map(o => {
@@ -886,6 +1049,12 @@ function AdminOrdersInner() {
                 <div style={{ display: 'flex', gap: 9, flexWrap: 'wrap' }}>
                   {nx && <button type="button" onClick={nx.onClick} style={{ flex: '1 1 200px', textAlign: 'center', padding: '13px 15px 14px', borderRadius: 9, background: nx.bg, color: nx.ink, fontSize: 14.5, fontWeight: 700, border: 'none', cursor: 'pointer' }}>{nx.label}</button>}
                   <button type="button" onClick={() => printInvoice(sel)} style={{ flex: nx ? '0 1 150px' : '1 1 200px', textAlign: 'center', padding: '13px 15px 14px', borderRadius: 9, border: '1px solid #d9dce2', color: '#47505e', fontSize: 14.5, fontWeight: 700, background: '#ffffff', cursor: 'pointer' }}>↓ Invoice</button>
+                </div>
+                <div style={{ fontSize: 12, fontWeight: 700, color: '#8b909a', paddingTop: 13, paddingBottom: 7 }}>Shipping documents — ready whenever you need them, no re-typing</div>
+                <div style={{ display: 'flex', gap: 9, flexWrap: 'wrap' }}>
+                  <button type="button" onClick={() => printDeliveryNote(sel)} style={{ flex: '1 1 160px', textAlign: 'center', padding: '11px 13px 12px', borderRadius: 9, border: '1px solid #d9dce2', color: '#47505e', fontSize: 13.5, fontWeight: 700, background: '#ffffff', cursor: 'pointer' }}>↓ Delivery Note</button>
+                  <button type="button" onClick={() => printPalletLabel(sel)} style={{ flex: '1 1 160px', textAlign: 'center', padding: '11px 13px 12px', borderRadius: 9, border: '1px solid #d9dce2', color: '#47505e', fontSize: 13.5, fontWeight: 700, background: '#ffffff', cursor: 'pointer' }}>↓ Pallet Label{(sel.shipment_pallets||1) > 1 ? ` (${sel.shipment_pallets})` : ''}</button>
+                  <button type="button" onClick={() => printCreditCardAuth(sel)} style={{ flex: '1 1 160px', textAlign: 'center', padding: '11px 13px 12px', borderRadius: 9, border: '1px solid #d9dce2', color: '#47505e', fontSize: 13.5, fontWeight: 700, background: '#ffffff', cursor: 'pointer' }}>↓ CC Authorization</button>
                 </div>
                 {sel.status !== 'cancelled' && sel.status !== 'completed' && (
                   <button type="button" onClick={() => updateStatus(sel.id, 'cancelled')} style={{ display: 'block', width: '100%', marginTop: 9, textAlign: 'center', padding: '11px 15px 12px', borderRadius: 9, border: '1px solid #f3c9c9', color: '#991b1b', fontSize: 14, fontWeight: 700, background: '#ffffff', cursor: 'pointer' }}>Cancel this order</button>
