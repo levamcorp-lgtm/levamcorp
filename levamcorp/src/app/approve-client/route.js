@@ -108,7 +108,7 @@ export async function POST(request) {
           </td>
         </tr>
       </table>
-      <div style="margin-top:12px;font-size:11px;color:#aaa;">⚠ Please change your password after your first login.</div>
+      <div style="margin-top:12px;font-size:11px;color:#aaa;">Please change your password after your first login.</div>
     </div>
 
     <!-- CTA -->

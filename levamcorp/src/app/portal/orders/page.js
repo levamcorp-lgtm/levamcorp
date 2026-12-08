@@ -7,6 +7,8 @@ import { createClient } from '../../../lib/supabase'
 const NAV_LINKS = [['Dashboard','/portal/dashboard'],['Catalog','/portal/catalog'],['Orders','/portal/orders'],['Invoices','/portal/invoices'],['Payments','/portal/payments']]
 const ACCENT = '#2F7DF6'
 
+const IC_SEARCH = <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+
 const TABS = ['All', 'Open', 'In review', 'Confirmed', 'Dispatched', 'Completed', 'Cancelled']
 const TAB_TO_STATUS = { 'In review': 'review', 'Confirmed': 'confirmed', 'Dispatched': 'dispatched', 'Completed': 'completed', 'Cancelled': 'cancelled' }
 
@@ -276,7 +278,7 @@ export default function OrdersPage() {
               <div className="lc-mono" style={{ fontSize:10, letterSpacing:'0.16em', textTransform:'uppercase', color:'#8A8780' }}>Showing {filtered.length} of {orders.length} orders · {money(totalSpent)} lifetime</div>
             </div>
             <label style={{ display: 'flex', alignItems: 'center', gap: 10, border: '1px solid rgba(8,9,11,0.28)', padding: '11px 14px', minWidth: 'min(300px,100%)' }}>
-              <span style={{ fontSize: 11, color: '#6F6D67' }}>🔍</span>
+              <span style={{ color: '#6F6D67', display: 'flex' }}>{IC_SEARCH}</span>
               <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Order #, product or SKU…" style={{ flex:1, minWidth:0, border:0, background:'transparent', color:'#08090B', fontSize:13.5, outline:'none', fontFamily:'inherit' }}/>
             </label>
           </div>

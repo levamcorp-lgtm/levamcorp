@@ -833,12 +833,12 @@ export default function AdminProducts() {
             <div style={{ padding: '16px 20px 0' }}>
               <div style={{ border: '1px solid #cfe0fb', borderRadius: 12, background: '#f2f7ff', padding: '15px 16px 16px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10, paddingBottom: 10 }}>
-                  <span style={{ display: 'grid', placeItems: 'center', width: 23, height: 23, borderRadius: 6, background: ACCENT, color: '#ffffff', fontFamily: "'JetBrains Mono',monospace", fontSize: 11, fontWeight: 700 }}>⚡</span>
+                  <span style={{ display: 'grid', placeItems: 'center', width: 23, height: 23, borderRadius: 6, background: ACCENT, color: '#ffffff', fontFamily: "'JetBrains Mono',monospace", fontSize: 11, fontWeight: 700 }}>→</span>
                   <span style={{ fontSize: 15.5, fontWeight: 700, letterSpacing: '-.02em', color: DEEP }}>Auto-import from Amazon or Walmart</span>
                 </div>
                 <div style={{ display: 'flex', gap: 9, flexWrap: 'wrap' }}>
                   <input type="url" value={importUrl} onChange={e => setImportUrl(e.target.value)} onKeyDown={e => e.key === 'Enter' && importFromUrl()} placeholder="https://www.amazon.com/dp/… or https://www.walmart.com/ip/…" style={{ flex: '1 1 320px', minWidth: 0, boxSizing: 'border-box', padding: '12px 13px 13px', border: '1px solid #b9cdf0', borderRadius: 9, fontSize: 14.5, color: '#16181d', background: '#ffffff' }} />
-                  <button type="button" onClick={importFromUrl} disabled={importing || !importUrl.trim()} style={{ flex: '0 0 auto', padding: '12px 20px 13px', border: 0, borderRadius: 9, background: importing ? '#8b909a' : ACCENT, color: '#ffffff', fontSize: 14.5, fontWeight: 700, cursor: importing ? 'not-allowed' : 'pointer' }}>{importing ? '⏳ Importing…' : '⚡ Import'}</button>
+                  <button type="button" onClick={importFromUrl} disabled={importing || !importUrl.trim()} style={{ flex: '0 0 auto', padding: '12px 20px 13px', border: 0, borderRadius: 9, background: importing ? '#8b909a' : ACCENT, color: '#ffffff', fontSize: 14.5, fontWeight: 700, cursor: importing ? 'not-allowed' : 'pointer' }}>{importing ? 'Importing…' : 'Import'}</button>
                 </div>
                 <div style={{ paddingTop: 8, fontSize: 12.5, color: '#47505e' }}>Paste a product URL and all fields fill automatically. You only need to add the price and images.</div>
                 {importMsg && <div style={{ marginTop: 8, fontSize: 12.5, fontWeight: 700, color: importMsg.startsWith('✓') ? '#166534' : '#991b1b' }}>{importMsg}</div>}
@@ -1068,7 +1068,7 @@ export default function AdminProducts() {
               </div>
               {form.image_url && !form.image_url.includes('supabase') && (
                 <div style={{ marginTop: 10, padding: '12px 14px 13px', background: '#fffbf2', border: '1px solid #f3d9a4', borderRadius: 10 }}>
-                  <div style={{ fontSize: 12, color: '#8a5a00', fontWeight: 700, marginBottom: 8 }}>⚠️ External image URL — save product then re-upload image manually for permanent storage</div>
+                  <div style={{ fontSize: 12, color: '#8a5a00', fontWeight: 700, marginBottom: 8 }}>External image URL — save product then re-upload image manually for permanent storage</div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                     <img src={form.image_url} alt="preview" style={{ width: 56, height: 56, objectFit: 'contain', background: '#fff', borderRadius: 6, border: '1px solid #e2e4e9' }} onError={e => e.target.style.display = 'none'} />
                     <a href={form.image_url} target="_blank" rel="noopener noreferrer" style={{ fontSize: 13, color: DEEP, fontWeight: 700, padding: '7px 12px', border: '1px solid #b9cdf0', borderRadius: 8, background: '#e8f0ff' }}>Open image in new tab →</a>

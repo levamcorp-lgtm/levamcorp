@@ -88,7 +88,7 @@ export default function FloatingButtons() {
               win.id = 'lc-window';
               win.innerHTML = \`
                 <div id="lc-header">
-                  <div style="width:38px;height:38px;background:rgba(45,125,210,0.2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;border:1.5px solid rgba(45,125,210,0.3)">🤖</div>
+                  <div style="width:38px;height:38px;background:rgba(45,125,210,0.2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#2d7dd2;border:1.5px solid rgba(45,125,210,0.3)">L</div>
                   <div style="flex:1"><div style="font-size:13px;font-weight:700;color:#fff">Levam Assistant</div><div style="font-size:10px;color:#555;margin-top:2px"><span style="width:6px;height:6px;background:#25D366;border-radius:50%;display:inline-block;margin-right:5px"></span>Online</div></div>
                   <button onclick="document.getElementById('lc-window').classList.remove('open')" style="background:rgba(255,255,255,0.08);border:none;color:#666;cursor:pointer;width:26px;height:26px;border-radius:50%;font-size:16px;display:flex;align-items:center;justify-content:center">×</button>
                 </div>

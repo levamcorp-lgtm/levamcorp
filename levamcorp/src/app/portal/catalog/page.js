@@ -7,6 +7,8 @@ import { trackPageView, trackProductView, trackProductClick, trackSearch } from 
 
 const NAV_LINKS = [['Dashboard','/portal/dashboard'],['Catalog','/portal/catalog'],['Orders','/portal/orders'],['Invoices','/portal/invoices'],['Payments','/portal/payments']]
 
+const IC_SEARCH = <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+
 const CATEGORY_TABS = [['all','All products'],['top_picks','Top picks'],['tvs','TVs'],['electronics','Electronics'],['small appliances','Small Appliances'],['kitchen appliances','Kitchen'],['gaming','Gaming'],['audio & speakers','Audio'],['computers & laptops','Computers']]
 
 function seededBars(seed, count) {
@@ -252,8 +254,6 @@ const addToCart = (product, qty, variation) => {
     setSubmitting(false)
   }
 
-  const categoryIcon = (cat) => cat === 'electronics' ? '📺' : cat === 'home' ? '🏠' : '🍳'
-
   // Product-sheet modal
   const openAt = (i) => {
     const it = filtered[i]
@@ -332,7 +332,7 @@ const addToCart = (product, qty, variation) => {
             <div style={{ position: 'relative' }}>
               <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search products or SKU…"
                 className="lc-mono" style={{ background:'transparent', border:'1px solid rgba(245,241,232,0.25)', color:'#F5F1E8', fontSize:12, padding:'10px 14px 10px 34px', outline:'none', width:240 }} />
-              <span style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', fontSize: 13, color: '#6F6D67' }}>🔍</span>
+              <span style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: '#6F6D67', display: 'flex' }}>{IC_SEARCH}</span>
             </div>
           </div>
           <div data-scroll style={{ display: 'flex', alignItems:'stretch', gap: 1, background:'rgba(245,241,232,0.16)', overflowX:'auto' }}>
@@ -364,7 +364,7 @@ const addToCart = (product, qty, variation) => {
       <div style={{ padding: '2rem', maxWidth: 1440, margin: '0 auto' }}>
         {filtered.length === 0 ? (
           <div style={{ border:'1px solid rgba(8,9,11,0.1)', padding: 'clamp(34px,6vh,60px) 20px', textAlign: 'center' }}>
-            <div style={{ fontSize: 36, marginBottom: 12, opacity:0.5 }}>🔍</div>
+            <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 14, color: '#6F6D67', opacity: 0.6, transform: 'scale(2.2)' }}>{IC_SEARCH}</div>
             <div className="lc-mono" style={{ fontSize:10, letterSpacing:'0.2em', textTransform:'uppercase', fontWeight: 700, color:'#6F6D67' }}>No products match this filter</div>
             <button onClick={resetFilters} className="lc-mono" style={{ marginTop:14, border:'1px solid rgba(8,9,11,0.85)', background:'transparent', cursor:'pointer', padding:'10px 15px', fontSize:9.5, letterSpacing:'0.18em', textTransform:'uppercase', color:'#08090B' }}>Clear filters</button>
           </div>
@@ -690,7 +690,7 @@ const addToCart = (product, qty, variation) => {
             <div style={{ flex: 1, overflowY: 'auto', padding: '1rem 1.5rem' }}>
               {cartItems.length === 0 ? (
                 <div style={{ textAlign: 'center', padding: '3rem 1rem', color: '#8A8780' }}>
-                  <div style={{ fontSize: 36, marginBottom: 10, opacity:0.5 }}>🛒</div>
+                  <div style={{ width: 36, height: 36, margin: '0 auto 14px', border: '1px solid rgba(8,9,11,0.18)', borderLeft: '3px solid #2F7DF6' }} />
                   <p style={{ fontSize: 13, color: '#8A8780' }}>Add products to build your quote</p>
                 </div>
               ) : cartItems.map(item => (
@@ -698,7 +698,7 @@ const addToCart = (product, qty, variation) => {
                   {item.image_url ? (
                     <img src={item.image_url} alt={item.name} style={{ width: 48, height: 48, objectFit: 'contain', flexShrink: 0, background: '#F2EFE6', padding: 4 }} />
                   ) : (
-                    <div style={{ width: 48, height: 48, background: '#F2EFE6', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 20, flexShrink: 0 }}>{categoryIcon(item.category)}</div>
+                    <div style={{ width: 48, height: 48, background: '#F2EFE6', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16, fontWeight: 700, color: '#8A8780', flexShrink: 0 }}>{(item.name || '?').charAt(0).toUpperCase()}</div>
                   )}
                   <div style={{ flex: 1 }}>
                     <div style={{ fontSize: 13, fontWeight: 600, color: '#08090B', marginBottom: 2 }}>{item.name}</div>
@@ -749,7 +749,7 @@ const addToCart = (product, qty, variation) => {
 
             {orderSubmitted ? (
               <div style={{ padding: '4rem 2rem', textAlign: 'center' }}>
-                <div style={{ width: 60, height: 60, background: 'rgba(18,183,106,0.1)', border:'1px solid rgba(18,183,106,0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1.5rem', fontSize: 26 }}>✅</div>
+                <div style={{ width: 60, height: 60, background: 'rgba(18,183,106,0.1)', border:'1px solid rgba(18,183,106,0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1.5rem', fontSize: 26, color: '#12B76A', fontWeight: 700 }}>✓</div>
                 <h2 className="lc-display" style={{ fontSize: 24, fontWeight: 400, letterSpacing:'-0.02em', color: '#08090B', marginBottom: '0.75rem' }}>Order submitted<span style={{ color:'#2F7DF6' }}>.</span></h2>
                 <p style={{ fontSize: 14, color: '#5C5A55', lineHeight: 1.8, marginBottom: '1.25rem' }}>Your order has been received. Now go to <strong style={{ color: '#08090B' }}>Payments</strong> to upload your payment confirmation.</p>
                 <div style={{ display: 'flex', gap: 10, justifyContent: 'center' }}>
@@ -805,13 +805,12 @@ const addToCart = (product, qty, variation) => {
                 <div style={{ padding: '1.25rem 1.75rem', borderBottom: '1px solid rgba(8,9,11,0.1)' }}>
                   <div className="lc-mono" style={{ fontSize: 10, fontWeight: 700, color: '#5C5A55', letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: '0.75rem' }}>Payment method *</div>
                   {[
-                    { value: 'credit_card', label: 'Credit Card', icon: '💳', desc: 'Visa, Mastercard, Amex' },
-                    { value: 'debit_card', label: 'Debit Card', icon: '💳', desc: 'Bank debit card' },
-                    { value: 'ach', label: 'ACH Bank Transfer', icon: '🏦', desc: '1–3 business days · No fees' },
-                    { value: 'wire', label: 'Wire Transfer', icon: '⚡', desc: 'Same day · Bank fees may apply' },
+                    { value: 'credit_card', label: 'Credit Card', desc: 'Visa, Mastercard, Amex' },
+                    { value: 'debit_card', label: 'Debit Card', desc: 'Bank debit card' },
+                    { value: 'ach', label: 'ACH Bank Transfer', desc: '1–3 business days · No fees' },
+                    { value: 'wire', label: 'Wire Transfer', desc: 'Same day · Bank fees may apply' },
                   ].map(method => (
                     <div key={method.value} onClick={() => setPaymentMethod(method.value)} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 12px', marginBottom: 6, border: `1.5px solid ${paymentMethod === method.value ? '#2F7DF6' : 'rgba(8,9,11,0.1)'}`, background: paymentMethod === method.value ? 'rgba(47,125,246,0.05)' : '#FFFFFF', cursor: 'pointer' }}>
-                      <span style={{ fontSize: 18 }}>{method.icon}</span>
                       <div style={{ flex: 1 }}>
                         <div style={{ fontSize: 13, fontWeight: 600, color: '#08090B' }}>{method.label}</div>
                         <div style={{ fontSize: 11, color: '#8A8780' }}>{method.desc}</div>
@@ -827,13 +826,12 @@ const addToCart = (product, qty, variation) => {
                 <div style={{ padding: '1.25rem 1.75rem', borderBottom: '1px solid rgba(8,9,11,0.1)' }}>
                   <div className="lc-mono" style={{ fontSize: 10, fontWeight: 700, color: '#5C5A55', letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: '0.75rem' }}>Shipping method *</div>
                   {[
-                    { value: 'pickup', label: 'Pickup — Doral, FL', icon: '🏭', desc: '6315 NW 99th Ave, Doral, FL 33178 · Free', tag: 'FREE', tagColor: '#12B76A' },
-                    { value: 'prep_center', label: 'Prep Center Delivery', icon: '📦', desc: 'We ship from our warehouse to your prep center · By quote', tag: 'By quote', tagColor: '#B98A54' },
-                    { value: 'shipping', label: 'Standard Shipping', icon: '🚚', desc: 'Domestic shipping to your address · By quote', tag: 'By quote', tagColor: '#B98A54' },
-                    { value: 'freight', label: 'Freight / LTL', icon: '🚛', desc: 'Large palletized orders · By quote', tag: 'By quote', tagColor: '#B98A54' },
+                    { value: 'pickup', label: 'Pickup — Doral, FL', desc: '6315 NW 99th Ave, Doral, FL 33178 · Free', tag: 'FREE', tagColor: '#12B76A' },
+                    { value: 'prep_center', label: 'Prep Center Delivery', desc: 'We ship from our warehouse to your prep center · By quote', tag: 'By quote', tagColor: '#B98A54' },
+                    { value: 'shipping', label: 'Standard Shipping', desc: 'Domestic shipping to your address · By quote', tag: 'By quote', tagColor: '#B98A54' },
+                    { value: 'freight', label: 'Freight / LTL', desc: 'Large palletized orders · By quote', tag: 'By quote', tagColor: '#B98A54' },
                   ].map(method => (
                     <div key={method.value} onClick={() => { setShippingMethod(method.value); setPrepAddress('') }} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 12px', marginBottom: 6, border: `1.5px solid ${shippingMethod === method.value ? '#2F7DF6' : 'rgba(8,9,11,0.1)'}`, background: shippingMethod === method.value ? 'rgba(47,125,246,0.05)' : '#FFFFFF', cursor: 'pointer' }}>
-                      <span style={{ fontSize: 18 }}>{method.icon}</span>
                       <div style={{ flex: 1 }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 2 }}>
                           <div style={{ fontSize: 13, fontWeight: 600, color: '#08090B' }}>{method.label}</div>
@@ -850,7 +848,7 @@ const addToCart = (product, qty, variation) => {
                   {/* Pickup — show our address */}
                   {shippingMethod === 'pickup' && (
                     <div style={{ padding: '10px 14px', background: 'rgba(18,183,106,0.06)', border: '1px solid rgba(18,183,106,0.25)', marginTop: 4 }}>
-                      <div className="lc-mono" style={{ fontSize: 9.5, fontWeight: 700, color: '#0E9A5A', letterSpacing:'0.06em', textTransform:'uppercase', marginBottom: 4 }}>📍 Pickup address</div>
+                      <div className="lc-mono" style={{ fontSize: 9.5, fontWeight: 700, color: '#0E9A5A', letterSpacing:'0.06em', textTransform:'uppercase', marginBottom: 4 }}>Pickup address</div>
                       <div style={{ fontSize: 12, color: '#5C5A55', lineHeight: 1.7 }}>
                         Levam Corp Distributors<br />
                         6315 NW 99th Ave<br />
@@ -875,7 +873,7 @@ const addToCart = (product, qty, variation) => {
                 {paymentMethod && (
                   <div style={{ padding: '0.85rem 1.75rem', background: 'rgba(47,125,246,0.05)', borderBottom: '1px solid rgba(47,125,246,0.14)' }}>
                     <div style={{ fontSize: 12, color: '#5C5A55', lineHeight: 1.7 }}>
-                      📋 After submitting, go to <strong style={{ color:'#08090B' }}>Payments</strong> to upload your payment confirmation. Our team will process your order once payment is verified.
+                      After submitting, go to <strong style={{ color:'#08090B' }}>Payments</strong> to upload your payment confirmation. Our team will process your order once payment is verified.
                     </div>
                   </div>
                 )}

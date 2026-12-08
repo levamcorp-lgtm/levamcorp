@@ -386,7 +386,7 @@ export default function AdminRecruit() {
 
           {!dbReady && (
             <div style={{ margin: 'clamp(16px,2.2vw,22px) clamp(14px,2.4vw,28px) 0', padding: '12px 16px', background: '#fef3c7', border: '1px solid #f3d9a4', borderRadius: 10, fontSize: 13, color: '#7c4a03' }}>
-              ⚠ The recruit_leads table doesn't exist in Supabase yet, so pipeline tracking (duplicate detection, stages, follow-up reminders) is disabled. Sending still works normally. Ask Claude for the setup SQL to enable it.
+              The recruit_leads table doesn't exist in Supabase yet, so pipeline tracking (duplicate detection, stages, follow-up reminders) is disabled. Sending still works normally. Ask Claude for the setup SQL to enable it.
             </div>
           )}
 

@@ -593,7 +593,7 @@ export default function AdminMarketing() {
 
             {!dbReady && (
               <div style={{ padding: '12px 16px', background: '#fef3c7', border: '1px solid #f3d9a4', borderRadius: 10, fontSize: 13, color: '#7c4a03' }}>
-                ⚠ The marketing tables don't exist in Supabase yet, so paid-channel tracking is disabled. Organic leads below are still real. Ask Claude for the setup SQL to enable channels, spend logging and campaigns.
+                The marketing tables don't exist in Supabase yet, so paid-channel tracking is disabled. Organic leads below are still real. Ask Claude for the setup SQL to enable channels, spend logging and campaigns.
               </div>
             )}
 

@@ -103,7 +103,6 @@ export default function WalmartPage() {
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
-              <span style={{ fontSize: 28 }}>🛒</span>
               <div>
                 <div style={{ fontSize: 10, color: '#0071CE', letterSpacing: '0.2em', textTransform: 'uppercase', fontWeight: 600, marginBottom: 4 }}>Walmart WFS</div>
                 <h1 style={{ fontSize: 26, fontWeight: 800, color: '#fff', margin: 0 }}>Financial Audit Tool</h1>
@@ -123,7 +122,7 @@ export default function WalmartPage() {
         <div>
           {analyses.length === 0 ? (
             <div style={{ background: '#111', border: '0.5px solid rgba(255,255,255,0.06)', borderRadius: 6, padding: '3rem', textAlign: 'center' }}>
-              <div style={{ fontSize: 40, marginBottom: 12 }}>📊</div>
+              <div style={{ width: 40, height: 40, margin: '0 auto 14px', border: '1px solid rgba(0,113,206,0.4)', borderLeft: '3px solid #0071CE' }} />
               <div style={{ fontSize: 14, color: '#555', marginBottom: 8 }}>No analyses yet</div>
               <div style={{ fontSize: 12, color: '#444' }}>Upload your Walmart reports to get started</div>
             </div>
@@ -163,7 +162,7 @@ export default function WalmartPage() {
           <div>
             {/* TABS */}
             <div style={{ background: '#111', border: '0.5px solid rgba(255,255,255,0.06)', borderRadius: '6px 6px 0 0', display: 'flex', borderBottom: '0.5px solid rgba(255,255,255,0.06)' }}>
-              {[['overview','📊 Overview'],['alerts','🚨 Alerts'],['fees','💰 Fees breakdown'],['profit','📈 Profit calculator'],['transactions','📋 All transactions']].map(([key, label]) => {
+              {[['overview','Overview'],['alerts','Alerts'],['fees','Fees breakdown'],['profit','Profit calculator'],['transactions','All transactions']].map(([key, label]) => {
                 const alertCount = key === 'alerts' ? (selected.alerts?.length || 0) : 0
                 return (
                   <button key={key} onClick={() => setActiveTab(key)} style={{ flex: 1, padding: '12px 8px', fontSize: 11, fontWeight: activeTab === key ? 700 : 400, color: activeTab === key ? '#0071CE' : '#555', background: 'transparent', border: 'none', borderBottom: `2px solid ${activeTab === key ? '#0071CE' : 'transparent'}`, cursor: 'pointer', position: 'relative' }}>
@@ -188,7 +187,7 @@ export default function WalmartPage() {
                     </div>
                     {selected.alerts?.some(a => a.severity === 'high') && (
                       <div style={{ padding: '8px 14px', background: 'rgba(231,76,60,0.1)', border: '0.5px solid rgba(231,76,60,0.3)', borderRadius: 6, fontSize: 12, fontWeight: 700, color: '#e74c3c' }}>
-                        ⚠️ {selected.alerts.filter(a => a.severity === 'high').length} High priority alert(s)
+                        {selected.alerts.filter(a => a.severity === 'high').length} High priority alert(s)
                       </div>
                     )}
                   </div>
@@ -196,13 +195,12 @@ export default function WalmartPage() {
                   {/* Big numbers */}
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 10, marginBottom: '1.5rem' }}>
                     {[
-                      { label: 'Total fees paid', value: fmtMoney(selected.summary?.settlement?.totalFees), color: '#e74c3c', icon: '💸' },
-                      { label: 'Total credits', value: fmtMoney(selected.summary?.settlement?.totalCredits), color: '#2a7d4f', icon: '💚' },
-                      { label: 'Net payable', value: fmtMoney(selected.summary?.settlement?.netPayable), color: '#0071CE', icon: '💰' },
-                      { label: 'Alerts found', value: selected.alerts?.length || 0, color: selected.alerts?.length > 0 ? '#e74c3c' : '#555', icon: '🚨' },
+                      { label: 'Total fees paid', value: fmtMoney(selected.summary?.settlement?.totalFees), color: '#e74c3c' },
+                      { label: 'Total credits', value: fmtMoney(selected.summary?.settlement?.totalCredits), color: '#2a7d4f' },
+                      { label: 'Net payable', value: fmtMoney(selected.summary?.settlement?.netPayable), color: '#0071CE' },
+                      { label: 'Alerts found', value: selected.alerts?.length || 0, color: selected.alerts?.length > 0 ? '#e74c3c' : '#555' },
                     ].map(s => (
-                      <div key={s.label} style={{ background: 'rgba(255,255,255,0.03)', border: '0.5px solid rgba(255,255,255,0.06)', borderRadius: 6, padding: '1rem' }}>
-                        <div style={{ fontSize: 20, marginBottom: 6 }}>{s.icon}</div>
+                      <div key={s.label} style={{ background: 'rgba(255,255,255,0.03)', border: '0.5px solid rgba(255,255,255,0.06)', borderTop: `2px solid ${s.color}`, borderRadius: 6, padding: '1rem' }}>
                         <div style={{ fontSize: 9, color: '#555', letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: 4 }}>{s.label}</div>
                         <div style={{ fontSize: 20, fontWeight: 800, color: s.color }}>{s.value}</div>
                       </div>
@@ -261,13 +259,12 @@ export default function WalmartPage() {
                   </div>
                   {!selected.alerts?.length ? (
                     <div style={{ textAlign: 'center', padding: '3rem', color: '#555' }}>
-                      <div style={{ fontSize: 32, marginBottom: 8 }}>✅</div>
+                      <div style={{ fontSize: 28, marginBottom: 8, color: '#2a7d4f', fontWeight: 700 }}>✓</div>
                       <div>No alerts found for this period</div>
                     </div>
                   ) : selected.alerts.map((alert, i) => (
                     <div key={i} style={{ background: severityBg[alert.severity] || severityBg.info, border: `0.5px solid ${severityColor[alert.severity] || '#555'}30`, borderLeft: `4px solid ${severityColor[alert.severity] || '#555'}`, borderRadius: 6, padding: '1.25rem', marginBottom: 10 }}>
                       <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10, marginBottom: 8 }}>
-                        <span style={{ fontSize: 18, flexShrink: 0 }}>{alert.severity === 'high' ? '🚨' : alert.severity === 'medium' ? '⚠️' : 'ℹ️'}</span>
                         <div>
                           <div style={{ fontSize: 13, fontWeight: 700, color: '#fff', marginBottom: 4 }}>{alert.title}</div>
                           <div style={{ fontSize: 12, color: '#aaa', lineHeight: 1.7 }}>{alert.description}</div>
@@ -384,7 +381,7 @@ export default function WalmartPage() {
 
                         <div style={{ padding: '1rem', background: p.profit >= 0 ? 'rgba(42,125,79,0.08)' : 'rgba(231,76,60,0.08)', border: `0.5px solid ${p.profit >= 0 ? 'rgba(42,125,79,0.2)' : 'rgba(231,76,60,0.2)'}`, borderRadius: 6, textAlign: 'center' }}>
                           <div style={{ fontSize: 13, color: p.profit >= 0 ? '#2a7d4f' : '#e74c3c', fontWeight: 600 }}>
-                            {p.profit >= 0 ? `✅ Profitable — you made ${fmtMoney(p.profit)} this period` : `⚠️ Loss — you are ${fmtMoney(Math.abs(p.profit))} in the red this period`}
+                            {p.profit >= 0 ? `Profitable — you made ${fmtMoney(p.profit)} this period` : `Loss — you are ${fmtMoney(Math.abs(p.profit))} in the red this period`}
                           </div>
                         </div>
                       </div>
@@ -446,7 +443,7 @@ export default function WalmartPage() {
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.7)', zIndex: 200, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem' }}>
           <div style={{ background: '#111', border: '0.5px solid rgba(255,255,255,0.1)', borderRadius: 8, width: 500, overflow: 'hidden' }}>
             <div style={{ background: '#0d0d0d', padding: '1.25rem 1.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '0.5px solid rgba(255,255,255,0.06)' }}>
-              <div style={{ fontSize: 15, fontWeight: 700, color: '#fff' }}>🛒 New Walmart Analysis</div>
+              <div style={{ fontSize: 15, fontWeight: 700, color: '#fff' }}>New Walmart Analysis</div>
               <button onClick={() => setShowUpload(false)} style={{ background: 'rgba(255,255,255,0.08)', border: 'none', color: '#888', cursor: 'pointer', width: 26, height: 26, borderRadius: '50%', fontSize: 14, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>×</button>
             </div>
             <div style={{ padding: '1.5rem' }}>
@@ -466,8 +463,8 @@ export default function WalmartPage() {
               </div>
 
               {[
-                ['settlement', '📄 Settlement Report (CSV) *', 'Required — the main financial report', true],
-                ['rts', '📦 Returned to Seller (CSV)', 'Optional — items sent back to your warehouse', false],
+                ['settlement', 'Settlement Report (CSV) *', 'Required — the main financial report', true],
+                ['rts', 'Returned to Seller (CSV)', 'Optional — items sent back to your warehouse', false],
               ].map(([key, label, hint, required]) => (
                 <div key={key} style={{ marginBottom: '1rem' }}>
                   <label style={{ fontSize: 9, color: '#777', letterSpacing: '0.12em', textTransform: 'uppercase', display: 'block', marginBottom: 6 }}>{label}</label>
@@ -477,7 +474,7 @@ export default function WalmartPage() {
                       <div style={{ fontSize: 12, color: '#0071CE', fontWeight: 600 }}>✓ {files[key].name}</div>
                     ) : (
                       <div>
-                        <div style={{ fontSize: 13, color: '#555', marginBottom: 2 }}>📤 Click to upload {required ? '' : '(optional)'}</div>
+                        <div style={{ fontSize: 13, color: '#555', marginBottom: 2 }}>Click to upload {required ? '' : '(optional)'}</div>
                         <div style={{ fontSize: 10, color: '#444' }}>{hint}</div>
                       </div>
                     )}
@@ -488,7 +485,7 @@ export default function WalmartPage() {
               <div style={{ display: 'flex', gap: 10, marginTop: '1.5rem' }}>
                 <button onClick={runAnalysis} disabled={uploading || !files.settlement}
                   style={{ flex: 1, padding: 13, background: uploading || !files.settlement ? '#333' : '#0071CE', color: '#fff', fontSize: 13, fontWeight: 700, border: 'none', cursor: uploading || !files.settlement ? 'not-allowed' : 'pointer', borderRadius: 4, letterSpacing: '0.06em' }}>
-                  {uploading ? '⏳ Analyzing...' : '🔍 Run analysis'}
+                  {uploading ? 'Analyzing...' : 'Run analysis'}
                 </button>
                 <button onClick={() => setShowUpload(false)} style={{ padding: '13px 20px', background: 'transparent', color: '#555', fontSize: 12, border: '0.5px solid rgba(255,255,255,0.08)', cursor: 'pointer', borderRadius: 4 }}>Cancel</button>
               </div>

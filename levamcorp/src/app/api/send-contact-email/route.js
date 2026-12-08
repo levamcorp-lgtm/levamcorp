@@ -20,7 +20,7 @@ export async function POST(request) {
     await resend.emails.send({
       from: 'Levam Corp Website <partners@levamcorp.com>',
       to: ['contact@levamcorp.com'],
-      subject: `📩 New contact message — ${name}${company ? ' · ' + company : ''}`,
+      subject: `New contact message — ${name}${company ? ' · ' + company : ''}`,
       html: `
 <!DOCTYPE html>
 <html><head><meta charset="utf-8"></head>
@@ -35,7 +35,7 @@ export async function POST(request) {
         </td>
         <td style="text-align:right;vertical-align:top;">
           <div style="display:inline-block;background:rgba(45,125,210,0.15);border:1px solid rgba(45,125,210,0.3);border-radius:3px;padding:6px 14px;">
-            <span style="font-size:11px;color:#2d7dd2;font-weight:600;">📩 NEW MESSAGE</span>
+            <span style="font-size:11px;color:#2d7dd2;font-weight:600;">NEW MESSAGE</span>
           </div>
         </td>
       </tr></table>

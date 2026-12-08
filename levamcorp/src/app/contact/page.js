@@ -92,14 +92,14 @@ export default function ContactPage() {
           {/* Contact info */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             {[
-              { icon: '📍', label: 'Address', value: '6315 NW 99th Ave\nDoral, FL 33178' },
-              { icon: '📧', label: 'Email', value: 'partners@levamcorp.com' },
-              { icon: '📞', label: 'Phone', value: '(786) 878-4122\n(786) 546-9476' },
-              { icon: '🌐', label: 'Website', value: 'levamcorp.com' },
-              { icon: '⏰', label: 'Hours', value: 'Monday – Friday\n9:00 AM – 6:00 PM ET' },
+              { label: 'Address', value: '6315 NW 99th Ave\nDoral, FL 33178' },
+              { label: 'Email', value: 'partners@levamcorp.com' },
+              { label: 'Phone', value: '(786) 878-4122\n(786) 546-9476' },
+              { label: 'Website', value: 'levamcorp.com' },
+              { label: 'Hours', value: 'Monday – Friday\n9:00 AM – 6:00 PM ET' },
             ].map(item => (
               <div key={item.label} style={{ display: 'flex', gap: 14, padding: '1rem 1.25rem', background: '#f7f8fa', border: '0.5px solid rgba(0,0,0,0.08)', borderRadius: 6 }}>
-                <div style={{ width: 38, height: 38, background: 'rgba(45,125,210,0.1)', border: '0.5px solid rgba(45,125,210,0.2)', borderRadius: 4, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18, flexShrink: 0 }}>{item.icon}</div>
+                <div style={{ width: 38, height: 38, background: 'rgba(45,125,210,0.1)', border: '0.5px solid rgba(45,125,210,0.2)', borderRadius: 4, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, fontWeight: 700, color: '#2d7dd2', letterSpacing: '0.04em', flexShrink: 0 }}>{item.label.charAt(0)}</div>
                 <div>
                   <div style={{ fontSize: 9, color: '#aaa', letterSpacing: '0.12em', textTransform: 'uppercase', fontWeight: 700, marginBottom: 4 }}>{item.label}</div>
                   <div style={{ fontSize: 13, color: '#333', fontWeight: 500, lineHeight: 1.7, whiteSpace: 'pre-line' }}>{item.value}</div>
@@ -120,7 +120,7 @@ export default function ContactPage() {
         <div>
           {sent ? (
             <div style={{ background: '#fff', border: '0.5px solid rgba(0,0,0,0.08)', borderRadius: 8, padding: '3rem', textAlign: 'center', boxShadow: '0 4px 24px rgba(0,0,0,0.08)' }}>
-              <div style={{ width: 72, height: 72, background: 'rgba(42,125,79,0.1)', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1.5rem', fontSize: 32 }}>✅</div>
+              <div style={{ width: 72, height: 72, background: 'rgba(42,125,79,0.1)', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1.5rem', fontSize: 32, color: '#2a7d4f', fontWeight: 700 }}>✓</div>
               <h2 style={{ fontSize: 22, fontWeight: 800, color: '#111', marginBottom: '0.75rem' }}>Message sent!</h2>
               <p style={{ fontSize: 14, color: '#666', lineHeight: 1.8, marginBottom: '2rem' }}>
                 Thank you, <strong style={{ color: '#333' }}>{form.name}</strong>. Our team will get back to you at <strong style={{ color: '#333' }}>{form.email}</strong> within 1–2 business days.

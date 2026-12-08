@@ -1273,7 +1273,7 @@ function AdminOrdersInner() {
                             </div>
                           </div>
                           {unknown.length > 0 && (
-                            <div style={{ padding: '9px 14px 10px', background: '#fffdf5', borderTop: '1px solid #f3e4bd', fontSize: 12.5, color: '#7c4a03' }}>⚠ Cost price missing for {unknown.length} item{unknown.length !== 1 ? 's' : ''} ({unknown.map(i => i.product_name).join(', ')}) — set it on the <Link href="/admin/products" style={{ color: '#7c4a03', fontWeight: 700, textDecoration: 'underline' }}>Products page</Link> for an accurate number. Shown profit excludes {unknown.length !== 1 ? 'these items' : 'this item'}.</div>
+                            <div style={{ padding: '9px 14px 10px', background: '#fffdf5', borderTop: '1px solid #f3e4bd', fontSize: 12.5, color: '#7c4a03' }}>Cost price missing for {unknown.length} item{unknown.length !== 1 ? 's' : ''} ({unknown.map(i => i.product_name).join(', ')}) — set it on the <Link href="/admin/products" style={{ color: '#7c4a03', fontWeight: 700, textDecoration: 'underline' }}>Products page</Link> for an accurate number. Shown profit excludes {unknown.length !== 1 ? 'these items' : 'this item'}.</div>
                           )}
                         </div>
                       )
