@@ -622,7 +622,14 @@ function AdminOrdersInner() {
     const w = window.open('','_blank')
     w.document.write(html)
     w.document.close()
-    setTimeout(()=>w.print(),600)
+    // Wait for the logo (an external image) to actually finish loading before printing —
+    // a fixed setTimeout was racing it and printing a blank space where the logo should be
+    // whenever the image hadn't loaded yet. `load` fires once every image either loads or
+    // fails; the timeout is only a backstop in case `load` never fires for some reason.
+    let printed = false
+    const doPrint = () => { if (!printed) { printed = true; w.print() } }
+    w.addEventListener('load', doPrint)
+    setTimeout(doPrint, 1200)
   }
 
   // Where the pallet is actually going — often not the client's own billing address (e.g. a
@@ -694,7 +701,14 @@ function AdminOrdersInner() {
     const w = window.open('','_blank')
     w.document.write(html)
     w.document.close()
-    setTimeout(()=>w.print(),600)
+    // Wait for the logo (an external image) to actually finish loading before printing —
+    // a fixed setTimeout was racing it and printing a blank space where the logo should be
+    // whenever the image hadn't loaded yet. `load` fires once every image either loads or
+    // fails; the timeout is only a backstop in case `load` never fires for some reason.
+    let printed = false
+    const doPrint = () => { if (!printed) { printed = true; w.print() } }
+    w.addEventListener('load', doPrint)
+    setTimeout(doPrint, 1200)
   }
 
   // Rebuilt after the user sent a real FedEx return label as a reference ("te voy a mandar
@@ -760,7 +774,13 @@ function AdminOrdersInner() {
     const w = window.open('','_blank')
     w.document.write(html)
     w.document.close()
-    setTimeout(()=>w.print(),400)
+    // Same fix as the other three print functions — wait for the logo to actually finish
+    // loading instead of a fixed timeout racing it (the barcode itself is a synchronous
+    // data: URL already, so it isn't affected, only the logo is).
+    let printed = false
+    const doPrint = () => { if (!printed) { printed = true; w.print() } }
+    w.addEventListener('load', doPrint)
+    setTimeout(doPrint, 1200)
   }
 
   const printCreditCardAuth = (order) => {
@@ -794,7 +814,14 @@ function AdminOrdersInner() {
     const w = window.open('','_blank')
     w.document.write(html)
     w.document.close()
-    setTimeout(()=>w.print(),600)
+    // Wait for the logo (an external image) to actually finish loading before printing —
+    // a fixed setTimeout was racing it and printing a blank space where the logo should be
+    // whenever the image hadn't loaded yet. `load` fires once every image either loads or
+    // fails; the timeout is only a backstop in case `load` never fires for some reason.
+    let printed = false
+    const doPrint = () => { if (!printed) { printed = true; w.print() } }
+    w.addEventListener('load', doPrint)
+    setTimeout(doPrint, 1200)
   }
 
   const exportCSV = (list) => {
