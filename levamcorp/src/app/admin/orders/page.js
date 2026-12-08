@@ -242,6 +242,20 @@ function AdminOrdersInner() {
     setApplyingCredit(false)
   }
 
+  // sign -1 = stock leaving the warehouse (an order gained these items), +1 = stock coming back (an order lost/cancelled these items)
+  const adjustStock = async (sb, items, sign) => {
+    const deltaByProduct = {}
+    for (const item of items) {
+      deltaByProduct[item.product_id] = (deltaByProduct[item.product_id] || 0) + sign * item.quantity
+    }
+    for (const [productId, delta] of Object.entries(deltaByProduct)) {
+      const prod = products.find(p => p.id === productId)
+      if (!prod) continue
+      await sb.from('products').update({ stock: Math.max(0, (prod.stock || 0) + delta) }).eq('id', productId)
+    }
+    setProducts(prev => prev.map(p => deltaByProduct[p.id] !== undefined ? { ...p, stock: Math.max(0, (p.stock || 0) + deltaByProduct[p.id]) } : p))
+  }
+
   const addOrderItem = async () => {
     const product = products.find(p => p.id === addItemForm.productId)
     if (!product) { alert('Pick a product first'); return }
@@ -264,6 +278,7 @@ function AdminOrdersInner() {
       setSaving(false)
       return
     }
+    await adjustStock(sb, [newItem], -1)
     const updatedItems = [...(sel.order_items || []), newItem]
     const newTotal = updatedItems.reduce((s,i)=>s+(i.unit_price*i.quantity),0)
     await sb.from('orders').update({total:newTotal}).eq('id',sel.id)
@@ -277,6 +292,7 @@ function AdminOrdersInner() {
     if (!confirm('Remove this item from the order?')) return
     setSaving(true)
     const sb = createClient()
+    const removedItem = (sel.order_items || []).find(i => i.id === itemId)
     const { error } = await sb.from('order_items').delete().eq('id', itemId)
     if (error) {
       console.error('remove order item failed', error)
@@ -284,6 +300,7 @@ function AdminOrdersInner() {
       setSaving(false)
       return
     }
+    if (removedItem) await adjustStock(sb, [removedItem], 1)
     const updatedItems = (sel.order_items || []).filter(i => i.id !== itemId)
     const newTotal = updatedItems.reduce((s,i)=>s+(i.unit_price*i.quantity),0)
     await sb.from('orders').update({total:newTotal}).eq('id',sel.id)
@@ -350,6 +367,7 @@ function AdminOrdersInner() {
       setCreatingOrder(false)
       return
     }
+    await adjustStock(sb, noItems, -1)
     if (noPaymentMethod) {
       await sb.from('payments').insert([{
         order_id: order.id,
@@ -402,7 +420,12 @@ function AdminOrdersInner() {
 
   const updateStatus = async (orderId, status) => {
     const sb = createClient()
+    const order = orders.find(o => o.id === orderId) || (sel?.id === orderId ? sel : null)
+    const items = order?.order_items || []
+    const wasCancelled = order?.status === 'cancelled'
     await sb.from('orders').update({status}).eq('id', orderId)
+    if (status === 'cancelled' && !wasCancelled) await adjustStock(sb, items, 1)
+    else if (wasCancelled && status !== 'cancelled') await adjustStock(sb, items, -1)
     setOrders(prev => prev.map(o => o.id===orderId ? {...o,status} : o))
     setSel(prev => prev?.id===orderId ? {...prev,status} : prev)
   }
