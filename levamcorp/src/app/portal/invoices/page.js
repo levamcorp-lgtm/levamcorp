@@ -8,6 +8,8 @@ const MONO = "'SF Mono','JetBrains Mono',ui-monospace,Menlo,monospace"
 const DISPLAY = "'Space Grotesk',-apple-system,sans-serif"
 
 const NAV_LINKS = [['Dashboard','/portal/dashboard'],['Catalog','/portal/catalog'],['Orders','/portal/orders'],['Invoices','/portal/invoices'],['Payments','/portal/payments']]
+
+const IC_SEARCH = <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
 const TABS = ['All', 'Unpaid', 'Paid', 'Cancelled']
 
 // Real company remittance details — the same ones already sent in the order-confirmation email (admin/orders/page.js)
@@ -242,7 +244,7 @@ export default function InvoicesPage() {
               <div className="lc-mono" style={{ fontSize:10, letterSpacing:'0.16em', textTransform:'uppercase', color:'#8A8780' }}>{filtered.length} of {invoices.length} invoices · {money(owedSum)} outstanding{cancelledCount ? ' · cancelled not counted as billed' : ''}</div>
             </div>
             <label style={{ display: 'flex', alignItems: 'center', gap: 10, border: '1px solid rgba(8,9,11,0.28)', padding: '11px 14px', minWidth: 'min(300px,100%)' }}>
-              <span style={{ fontSize: 11, color: '#6F6D67' }}>🔍</span>
+              <span style={{ color: '#6F6D67', display: 'flex' }}>{IC_SEARCH}</span>
               <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Invoice # or order #…" style={{ flex:1, minWidth:0, border:0, background:'transparent', color:'#08090B', fontSize:13.5, outline:'none', fontFamily:'inherit' }}/>
             </label>
           </div>

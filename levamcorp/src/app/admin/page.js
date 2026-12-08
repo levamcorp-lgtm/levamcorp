@@ -77,7 +77,7 @@ export default function AdminLogin() {
             </div>
           </div>
           <div className="lc-mono" style={{ fontSize: 9, letterSpacing: '0.2em', textTransform: 'uppercase', color: '#EF4444', background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.2)', padding: '5px 14px', borderRadius: 20, display: 'inline-block' }}>
-            🔒 Restricted access · Staff only
+            Restricted access · Staff only
           </div>
         </div>
 

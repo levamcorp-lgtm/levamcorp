@@ -230,8 +230,8 @@ export default function MobileAdmin() {
     const firstName = (app.contact_name || '').trim().split(' ')[0] || 'there'
     const missing = [!app.ein_document_url && 'EIN / SS-4 letter', !app.resale_tax_document_url && 'Florida resale certificate'].filter(Boolean)
     const message = missing.length
-      ? `Hi ${firstName}! 👋 This is the Levam Corp Distributors team. We're finishing up your wholesale application${app.business_name ? ` for *${app.business_name}*` : ''} — we just need ${missing.join(' and ')} (PDF). Could you send it over here whenever you get a chance? 🙌`
-      : `Hi ${firstName}! 👋 This is the Levam Corp Distributors team — thank you for applying${app.business_name ? ` with *${app.business_name}*` : ''}! We review every application personally and will be in touch shortly. Feel free to reply here anytime 🙌`
+      ? `Hi ${firstName}, this is the Levam Corp Distributors team. We're finishing up your wholesale application${app.business_name ? ` for *${app.business_name}*` : ''} — we just need ${missing.join(' and ')} (PDF). Could you send it over here whenever you get a chance?`
+      : `Hi ${firstName}, this is the Levam Corp Distributors team — thank you for applying${app.business_name ? ` with *${app.business_name}*` : ''}. We review every application personally and will be in touch shortly. Feel free to reply here anytime.`
     window.open(`https://wa.me/${withCountry}?text=${encodeURIComponent(message)}`, '_blank')
   }
 
@@ -428,7 +428,7 @@ export default function MobileAdmin() {
                   <span className="lc-mono" style={{ fontSize: 16, fontWeight: 700, color: profit >= 0 ? '#166534' : '#991b1b' }}>{money(profit)} <span style={{ fontSize: 12, fontWeight: 600, color: '#8b909a' }}>({marginPct.toFixed(1)}%)</span></span>
                 </div>
                 {unknown.length > 0 && (
-                  <div style={{ padding: '9px 15px 10px', background: '#fffdf5', borderTop: '1px solid #f3e4bd', fontSize: 12, color: '#7c4a03' }}>⚠ Cost price missing for {unknown.length} item{unknown.length !== 1 ? 's' : ''} — set it on the Products page for an accurate number.</div>
+                  <div style={{ padding: '9px 15px 10px', background: '#fffdf5', borderTop: '1px solid #f3e4bd', fontSize: 12, color: '#7c4a03' }}>Cost price missing for {unknown.length} item{unknown.length !== 1 ? 's' : ''} — set it on the Products page for an accurate number.</div>
                 )}
               </div>
             )

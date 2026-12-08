@@ -41,7 +41,7 @@ export async function POST(req) {
         <td style="padding:16px;border-bottom:1px solid #f0f0f0;vertical-align:top;width:80px">
           ${p.image_url
             ? `<img src="${p.image_url}" width="72" height="72" style="object-fit:contain;border-radius:6px;background:#f8f8f8;display:block"/>`
-            : `<div style="width:72px;height:72px;background:#f0f2f4;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:24px">📦</div>`
+            : `<div style="width:72px;height:72px;background:#f0f2f4;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;color:#8b909a">${(p.name || '?').charAt(0).toUpperCase()}</div>`
           }
         </td>
         <td style="padding:16px;border-bottom:1px solid #f0f0f0;vertical-align:top">

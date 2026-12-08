@@ -108,7 +108,7 @@ export default function ResetPasswordPage() {
 
           {done ? (
             <div style={{ textAlign: 'center' }}>
-              <div style={{ width: 60, height: 60, background: 'rgba(18,183,106,0.1)', border:'1px solid rgba(18,183,106,0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1.5rem', fontSize: 26 }}>✅</div>
+              <div style={{ width: 60, height: 60, background: 'rgba(18,183,106,0.1)', border:'1px solid rgba(18,183,106,0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1.5rem', fontSize: 26, color: '#12B76A', fontWeight: 700 }}>✓</div>
               <h3 className="lc-display" style={{ fontSize: 24, fontWeight: 400, letterSpacing:'-0.02em', color: '#08090B', marginBottom: '0.75rem' }}>Password updated<span style={{ color:'#2F7DF6' }}>.</span></h3>
               <p style={{ fontSize: 14, color: '#5C5A55', marginBottom: '2rem', lineHeight: 1.7 }}>Your password has been changed successfully. You can now sign in with your new password.</p>
               <Link href="/portal" className="lc-mono" style={{ display: 'flex', alignItems:'center', justifyContent:'space-between', padding: 14, background: '#08090B', color: '#F2EFE6', fontSize: 10.5, fontWeight: 700, letterSpacing: '0.16em', textTransform: 'uppercase', textDecoration: 'none' }}>
@@ -117,7 +117,7 @@ export default function ResetPasswordPage() {
             </div>
           ) : error && !ready ? (
             <div style={{ textAlign: 'center' }}>
-              <div style={{ width: 60, height: 60, background: 'rgba(231,76,60,0.08)', border:'1px solid rgba(231,76,60,0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1.5rem', fontSize: 26 }}>⚠️</div>
+              <div style={{ width: 60, height: 60, background: 'rgba(231,76,60,0.08)', border:'1px solid rgba(231,76,60,0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1.5rem', fontSize: 26, color: '#e74c3c', fontWeight: 700 }}>!</div>
               <h3 className="lc-display" style={{ fontSize: 22, fontWeight: 400, letterSpacing:'-0.02em', color: '#08090B', marginBottom: '0.75rem' }}>Link expired<span style={{ color:'#2F7DF6' }}>.</span></h3>
               <p style={{ fontSize: 14, color: '#5C5A55', marginBottom: '2rem', lineHeight: 1.7 }}>{error}</p>
               <Link href="/portal" className="lc-mono" style={{ display: 'block', padding: 14, background: '#08090B', color: '#F2EFE6', fontSize: 10.5, fontWeight: 700, letterSpacing: '0.16em', textTransform: 'uppercase', textDecoration: 'none', textAlign: 'center' }}>

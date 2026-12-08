@@ -34,7 +34,7 @@ export default function rmaPage() {
           </p>
           <div style={{ marginTop: '1.5rem', padding: '1rem 1.5rem', background: 'rgba(231,76,60,0.1)', border: '0.5px solid rgba(231,76,60,0.3)', borderRadius: 4 }}>
             <p style={{ fontSize: 13, color: 'rgba(255,255,255,0.7)', lineHeight: 1.8, margin: 0 }}>
-              <strong style={{ color: '#e74c3c' }}>⚠ Important:</strong> All sales made by Levam Corp Distributors are final. Returns, exchanges, and refunds are only considered in strictly limited circumstances as outlined below. No exceptions will be made outside of this policy.
+              <strong style={{ color: '#e74c3c' }}>Important:</strong> All sales made by Levam Corp Distributors are final. Returns, exchanges, and refunds are only considered in strictly limited circumstances as outlined below. No exceptions will be made outside of this policy.
             </p>
           </div>
         </div>
@@ -96,7 +96,7 @@ export default function rmaPage() {
           <h2 style={{ fontSize: 16, fontWeight: 700, color: '#111', marginBottom: '1rem', paddingBottom: '0.75rem', borderBottom: '2px solid #2d7dd2', display: 'inline-block' }}>3. 48-Hour Reporting Window</h2>
           <div style={{ padding: '1rem 1.5rem', background: 'rgba(231,76,60,0.06)', border: '0.5px solid rgba(231,76,60,0.2)', borderRadius: 4, marginBottom: '1rem' }}>
             <p style={{ fontSize: 14, fontWeight: 700, color: '#c0392b', margin: 0 }}>
-              ⚠ All RMA claims must be submitted within 48 hours of delivery. No exceptions.
+              All RMA claims must be submitted within 48 hours of delivery. No exceptions.
             </p>
           </div>
           <p style={{ fontSize: 13, color: '#555', lineHeight: 2 }}>
@@ -161,12 +161,12 @@ export default function rmaPage() {
           </p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             {[
-              { icon: '🔄', title: 'Replacement', desc: 'Levam Corp will ship a replacement unit of the same product, subject to availability.' },
-              { icon: '💳', title: 'Store credit', desc: 'A credit equal to the value of the affected units will be applied toward a future order. Store credits are non-transferable and expire after 90 days.' },
-              { icon: '📦', title: 'Partial credit', desc: 'For partial quantity discrepancies, a proportional credit will be issued for the missing units only.' },
+              { title: 'Replacement', desc: 'Levam Corp will ship a replacement unit of the same product, subject to availability.' },
+              { title: 'Store credit', desc: 'A credit equal to the value of the affected units will be applied toward a future order. Store credits are non-transferable and expire after 90 days.' },
+              { title: 'Partial credit', desc: 'For partial quantity discrepancies, a proportional credit will be issued for the missing units only.' },
             ].map(item => (
               <div key={item.title} style={{ display: 'flex', gap: 14, padding: '14px', background: 'rgba(45,125,210,0.04)', border: '0.5px solid rgba(45,125,210,0.12)', borderRadius: 4 }}>
-                <span style={{ fontSize: 22, flexShrink: 0 }}>{item.icon}</span>
+                <span style={{ width: 26, height: 26, flexShrink: 0, border: '1px solid rgba(45,125,210,0.3)', borderLeft: '3px solid #2d7dd2', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 11, fontWeight: 700, color: '#2d7dd2' }}>{item.title.charAt(0)}</span>
                 <div>
                   <div style={{ fontSize: 13, fontWeight: 700, color: '#222', marginBottom: 4 }}>{item.title}</div>
                   <div style={{ fontSize: 12, color: '#666', lineHeight: 1.7 }}>{item.desc}</div>
@@ -194,7 +194,7 @@ export default function rmaPage() {
         <div style={{ background: '#fff', border: '0.5px solid rgba(0,0,0,0.08)', borderRadius: 8, padding: '2rem', marginBottom: '1rem', boxShadow: '0 1px 4px rgba(0,0,0,0.04)' }}>
           <h2 style={{ fontSize: 16, fontWeight: 700, color: '#111', marginBottom: '1rem', paddingBottom: '0.75rem', borderBottom: '2px solid #2d7dd2', display: 'inline-block' }}>8. Chargebacks & Disputes</h2>
           <div style={{ padding: '1rem 1.25rem', background: 'rgba(231,76,60,0.06)', border: '0.5px solid rgba(231,76,60,0.2)', borderRadius: 4, marginBottom: '1rem' }}>
-            <p style={{ fontSize: 13, fontWeight: 700, color: '#c0392b', margin: 0 }}>⚠ Initiating a chargeback or payment dispute without first following this RMA process is a violation of our Partner Agreement.</p>
+            <p style={{ fontSize: 13, fontWeight: 700, color: '#c0392b', margin: 0 }}>Initiating a chargeback or payment dispute without first following this RMA process is a violation of our Partner Agreement.</p>
           </div>
           <p style={{ fontSize: 13, color: '#555', lineHeight: 2 }}>
             Partners who initiate chargebacks or payment disputes outside of this RMA process will have their account immediately suspended and all outstanding credits forfeited. Levam Corp reserves the right to pursue legal action and recover all associated costs, fees, and damages resulting from fraudulent or unjustified chargebacks.

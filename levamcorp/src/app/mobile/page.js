@@ -406,7 +406,7 @@ export default function MobileAdmin() {
           {/* Download Invoice */}
           <button onClick={() => downloadInvoice(o)}
             style={{ ...s.btn(C.blue), marginBottom: 16, background: 'rgba(45,125,210,0.1)', color: C.blue, border: `0.5px solid rgba(45,125,210,0.3)`, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
-            📄 Download Invoice
+            Download Invoice
           </button>
 
           {/* Actions */}
@@ -606,7 +606,7 @@ export default function MobileAdmin() {
           </div>
 
           {/* Toggles */}
-          {[['active', 'Active — visible to clients'], ['is_top_pick', '⭐ Top Pick — featured on homepage']].map(([field, label]) => (
+          {[['active', 'Active — visible to clients'], ['is_top_pick', 'Top Pick — featured on homepage']].map(([field, label]) => (
             <button key={field} onClick={() => pf(field, !productForm[field])}
               style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 16px', background: C.card, border: `0.5px solid ${C.border}`, borderRadius: 12, cursor: 'pointer', color: C.text, fontFamily: 'inherit', fontSize: 14 }}>
               <span>{label}</span>

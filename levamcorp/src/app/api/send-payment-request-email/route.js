@@ -33,7 +33,7 @@ export async function POST(request) {
     await resend.emails.send({
       from: 'Levam Corp Distributors <partners@levamcorp.com>',
       to: ['partners@levamcorp.com'],
-      subject: `💳 Payment Request — #${orderNumber} · ${methodLabels[paymentMethod]}`,
+      subject: `Payment Request — #${orderNumber} · ${methodLabels[paymentMethod]}`,
       html: `
 <!DOCTYPE html>
 <html lang="en">

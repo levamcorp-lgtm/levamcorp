@@ -23,7 +23,7 @@ export async function POST(request) {
         <div style="font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:#aaa;margin-bottom:14px;font-weight:600;">Payment instructions — ${methodLabels[paymentMethod]}</div>
         <div style="background:#fafafa;border:1.5px solid #e5e7eb;border-radius:4px;padding:16px 20px;font-size:13px;color:#333;line-height:2;white-space:pre-wrap;">${bankDetails}</div>
         <div style="margin-top:12px;padding:10px 14px;background:rgba(231,180,60,0.08);border:1px solid rgba(231,180,60,0.2);border-radius:3px;font-size:12px;color:#854f0b;">
-          ⚠ Please use order #${orderNumber} as your payment reference.
+          Please use order #${orderNumber} as your payment reference.
         </div>
       </div>
     ` : ''
@@ -31,7 +31,7 @@ export async function POST(request) {
     await resend.emails.send({
       from: 'Levam Corp Distributors <partners@levamcorp.com>',
       to: [clientEmail],
-      subject: `💳 Payment Instructions — Order #${orderNumber} · $${total?.toLocaleString()}`,
+      subject: `Payment Instructions — Order #${orderNumber} · $${total?.toLocaleString()}`,
       html: `
 <!DOCTYPE html>
 <html lang="en">
@@ -49,7 +49,7 @@ export async function POST(request) {
         </td>
         <td style="text-align:right;vertical-align:top;">
           <div style="display:inline-block;background:rgba(45,125,210,0.15);border:1px solid rgba(45,125,210,0.3);border-radius:3px;padding:6px 14px;">
-            <span style="font-size:11px;color:#2d7dd2;font-weight:600;letter-spacing:0.08em;">💳 PAYMENT DUE</span>
+            <span style="font-size:11px;color:#2d7dd2;font-weight:600;letter-spacing:0.08em;">PAYMENT DUE</span>
           </div>
         </td>
       </tr></table>

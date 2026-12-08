@@ -405,7 +405,7 @@ export default function AdminClients() {
     { key: 'Dormant', label: `Gone quiet ${profiles.filter(p => p.profile.activity === 'dormant').length}`, dot: '#dc2626' },
     { key: 'Platinum', label: `Platinum ${profiles.filter(p => p.profile.tier === 'Platinum').length}`, dot: '#7c3aed' },
     { key: 'Gold', label: `Gold ${profiles.filter(p => p.profile.tier === 'Gold').length}`, dot: '#f0b429' },
-    ...(noLoginCount > 0 ? [{ key: 'NoLogin', label: `⚠ No login ${noLoginCount}`, dot: '#dc2626' }] : []),
+    ...(noLoginCount > 0 ? [{ key: 'NoLogin', label: `No login ${noLoginCount}`, dot: '#dc2626' }] : []),
   ]
 
   let list = profiles
@@ -466,7 +466,7 @@ export default function AdminClients() {
             </div>
             {loginCheckError && (
               <div style={{ marginTop: 10, padding: '8px 10px', background: '#fff6f6', border: '1px solid #f6d5d5', borderRadius: 8, fontSize: 12, color: '#7f1d1d', lineHeight: 1.5 }}>
-                ⚠ Couldn't check who has a real login ({loginCheckError}) — the "No login" filter is unavailable, not confirming everyone's fine. Check <code style={{ fontSize: 11 }}>SUPABASE_SERVICE_ROLE_KEY</code> is set, then reload.
+                Couldn't check who has a real login ({loginCheckError}) — the "No login" filter is unavailable, not confirming everyone's fine. Check <code style={{ fontSize: 11 }}>SUPABASE_SERVICE_ROLE_KEY</code> is set, then reload.
               </div>
             )}
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, paddingTop: 12 }}>
@@ -494,7 +494,7 @@ export default function AdminClients() {
                     <span style={{ display: 'flex', alignItems: 'center', gap: 7, minWidth: 0 }}>
                       <span style={{ fontSize: 15, fontWeight: 700, letterSpacing: '-.015em', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.business_name}</span>
                       <span className="lc-mono" style={{ flex: 'none', fontSize: 10, fontWeight: 700, letterSpacing: '.06em', padding: '2px 6px 3px', borderRadius: 4, background: t.bg, color: t.ink }}>{p.tier.toUpperCase()}</span>
-                      {noLoginIds?.has(c.id) && <span title="No real login — credentials sent to them don't work" style={{ flex: 'none', fontSize: 10, fontWeight: 700, letterSpacing: '.06em', padding: '2px 6px 3px', borderRadius: 4, background: '#fee2e2', color: '#991b1b' }}>⚠ NO LOGIN</span>}
+                      {noLoginIds?.has(c.id) && <span title="No real login — credentials sent to them don't work" style={{ flex: 'none', fontSize: 10, fontWeight: 700, letterSpacing: '.06em', padding: '2px 6px 3px', borderRadius: 4, background: '#fee2e2', color: '#991b1b' }}>NO LOGIN</span>}
                     </span>
                     <span style={{ display: 'block', paddingTop: 3, fontSize: 13, color: '#6b7280', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.contact_name}{c.business_type ? ` · ${c.business_type}` : ''}</span>
                     {c.categories?.length > 0 && (

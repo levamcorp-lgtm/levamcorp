@@ -207,7 +207,7 @@ async function sendAdminAlert(app, reason) {
     await resend.emails.send({
       from: 'Levam Corp Distributors <partners@levamcorp.com>',
       to: ADMIN_EMAILS,
-      subject: `⚠ Application needs a manual look — ${app.business_name || app.email}`,
+      subject: `Application needs a manual look — ${app.business_name || app.email}`,
       html: `<div style="font-family:Helvetica,Arial,sans-serif;font-size:15px;color:#16181d;max-width:560px">
         <p>The applications agent reviewed <strong>${app.business_name || '(no business name)'}</strong> (${app.email}) and didn't auto-approve it.</p>
         <p style="padding:12px 16px;background:#fff7ed;border:1px solid #fed7aa;border-radius:8px;color:#9a3412"><strong>Reason:</strong> ${reason}</p>
