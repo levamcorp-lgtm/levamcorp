@@ -9,6 +9,12 @@ import JsBarcode from 'jsbarcode'
 const ADMIN_EMAILS = ['levamcorp@gmail.com', 'leopoldo@levamcorp.com']
 const ACCENT = '#2F7DF6'
 const DEEP = '#1B5FD1'
+const AVATAR_COLORS = ['#2F7DF6', '#7C3AED', '#0E9A5A', '#B45309', '#DB2777', '#0284C7']
+const initials = (name) => (name || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase() || '?'
+const avatarColor = (name) => { let h = 0; for (const c of (name || '')) h = (h * 31 + c.charCodeAt(0)) >>> 0; return AVATAR_COLORS[h % AVATAR_COLORS.length] }
+const Avatar = ({ name, size = 30 }) => (
+  <span style={{ flex: 'none', width: size, height: size, borderRadius: '50%', background: avatarColor(name), color: '#fff', display: 'grid', placeItems: 'center', fontSize: size * 0.37, fontWeight: 700 }}>{initials(name)}</span>
+)
 
 const PAYMENT_METHODS = [
   { value:'credit_card', label:'Credit Card' },
@@ -1005,7 +1011,7 @@ function AdminOrdersInner() {
                   const on = s.key === stage
                   const clickable = s.key !== 'Revenue'
                   return (
-                    <button key={s.key} type="button" onClick={() => clickable && setStage(s.key)} style={{ textAlign: 'left', cursor: clickable ? 'pointer' : 'default', border: `1px solid ${on ? '#16181d' : s.strong ? '#f3d9a4' : '#e2e4e9'}`, borderRadius: 12, background: on ? '#16181d' : s.strong ? '#fffbf2' : '#ffffff', padding: '14px 15px 15px' }}>
+                    <button key={s.key} type="button" onClick={() => clickable && setStage(s.key)} style={{ textAlign: 'left', cursor: clickable ? 'pointer' : 'default', border: `1px solid ${on ? '#16181d' : s.strong ? '#f3d9a4' : '#e2e4e9'}`, borderRadius: 12, background: on ? '#16181d' : s.strong ? '#fffbf2' : '#ffffff', padding: '14px 15px 15px', boxShadow: '0 1px 2px rgba(16,24,40,0.04)' }}>
                       <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
                         <span style={{ fontSize: 14, fontWeight: 700, letterSpacing: '-.01em', color: on ? '#ffffff' : '#16181d' }}>{s.label}</span>
                         <span style={{ width: 9, height: 9, borderRadius: '50%', background: s.dot }} />
@@ -1019,7 +1025,7 @@ function AdminOrdersInner() {
             </div>
 
             {/* LIST */}
-            <div style={{ background: '#ffffff', border: '1px solid #e2e4e9', borderRadius: 12 }}>
+            <div style={{ background: '#ffffff', border: '1px solid #e2e4e9', borderRadius: 12, boxShadow: '0 1px 2px rgba(16,24,40,0.04)' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', padding: '14px 16px 15px', borderBottom: '1px solid #e2e4e9' }}>
                 <span style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
                   <span style={{ fontSize: 17, fontWeight: 700, letterSpacing: '-.02em' }}>{titleMap[stage] || 'All orders'}</span>
@@ -1057,9 +1063,12 @@ function AdminOrdersInner() {
                           <span className="lc-mono" style={{ display: 'block', fontSize: 13, fontWeight: 700, letterSpacing: '-.02em', color: dim ? '#8b909a' : '#16181d' }}>{o.order_number}</span>
                           <span style={{ display: 'block', paddingTop: 4, fontSize: 12.5, color: '#8b909a' }}>{fmt(o.submitted_at)}</span>
                         </span>
-                        <span style={{ minWidth: 0 }}>
-                          <span style={{ display: 'block', fontSize: 15, fontWeight: 600, letterSpacing: '-.01em', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: dim ? '#8b909a' : '#16181d' }}>{c?.business_name || 'Unknown client'}</span>
-                          <span style={{ display: 'block', paddingTop: 4, fontSize: 12.5, color: '#8b909a', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c?.contact_name || '—'}</span>
+                        <span style={{ display: 'flex', alignItems: 'center', gap: 9, minWidth: 0 }}>
+                          {c?.business_name && !dim && <Avatar name={c.business_name} size={26} />}
+                          <span style={{ minWidth: 0 }}>
+                            <span style={{ display: 'block', fontSize: 15, fontWeight: 600, letterSpacing: '-.01em', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: dim ? '#8b909a' : '#16181d' }}>{c?.business_name || 'Unknown client'}</span>
+                            <span style={{ display: 'block', paddingTop: 4, fontSize: 12.5, color: '#8b909a', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c?.contact_name || '—'}</span>
+                          </span>
                         </span>
                         <span style={{ display: 'flex', alignItems: 'center', gap: 9, minWidth: 0 }}>
                           {o.order_items?.length > 0 && <ItemThumb url={imageFor(o.order_items[0])} name={o.order_items[0].product_name} size={30} />}
