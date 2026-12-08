@@ -619,7 +619,7 @@ export default function AdminClients() {
 
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 'clamp(10px,1.2vw,14px)' }}>
                     {kpis.map(k => (
-                      <div key={k.k} style={{ background: '#ffffff', border: '1px solid #e2e4e9', borderRadius: 11, padding: '13px 14px 14px', borderLeft: `5px solid ${k.bar}` }}>
+                      <div key={k.k} style={{ background: '#ffffff', border: '1px solid #e2e4e9', borderRadius: 11, boxShadow: '0 1px 2px rgba(16,24,40,0.04)', padding: '13px 14px 14px', borderLeft: `5px solid ${k.bar}` }}>
                         <span style={{ fontSize: 13, fontWeight: 700, color: '#6b7280' }}>{k.k}</span>
                         <div className="lc-mono" style={{ paddingTop: 9, fontWeight: 700, fontSize: 'clamp(20px,2vw,25px)', letterSpacing: '-.035em' }}>{k.v}</div>
                         <div style={{ paddingTop: 5, fontSize: 12.5, color: '#6b7280' }}>{k.sub}</div>
@@ -681,7 +681,7 @@ export default function AdminClients() {
                   )}
 
                   {rtab === 'Orders' && (
-                    <div style={{ background: '#ffffff', border: '1px solid #e2e4e9', borderRadius: 12, overflow: 'hidden' }}>
+                    <div style={{ background: '#ffffff', border: '1px solid #e2e4e9', borderRadius: 12, boxShadow: '0 1px 2px rgba(16,24,40,0.04)', overflow: 'hidden' }}>
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', padding: '14px 16px 15px', borderBottom: '1px solid #e2e4e9' }}>
                         <span style={{ fontSize: 16, fontWeight: 700, letterSpacing: '-.02em' }}>Every order this client placed</span>
                         <span style={{ fontSize: 13.5, color: '#6b7280' }}>{hasOrders ? `${clientOrders.length} order${clientOrders.length!==1?'s':''} · ${fmtMoney(totalOrdered(sel))} total` : 'No orders yet'}</span>
@@ -751,7 +751,7 @@ export default function AdminClients() {
                   )}
 
                   {rtab === 'Activity' && (
-                    <div style={{ background: '#ffffff', border: '1px solid #e2e4e9', borderRadius: 12, overflow: 'hidden' }}>
+                    <div style={{ background: '#ffffff', border: '1px solid #e2e4e9', borderRadius: 12, boxShadow: '0 1px 2px rgba(16,24,40,0.04)', overflow: 'hidden' }}>
                       <div style={{ padding: '14px 16px 15px', borderBottom: '1px solid #e2e4e9', fontSize: 16, fontWeight: 700, letterSpacing: '-.02em' }}>Everything that happened with this client</div>
                       {events.map((e, i) => (
                         <div key={i} style={{ display: 'grid', gridTemplateColumns: '26px minmax(0,1fr) auto', gap: 12, alignItems: 'start', padding: '13px 16px 14px', borderBottom: '1px solid #f1f2f5' }}>
@@ -795,7 +795,7 @@ export default function AdminClients() {
                       </div>
 
                       {clientCredits.length > 0 && (
-                        <div style={{ background: '#ffffff', border: '1px solid #e2e4e9', borderRadius: 12, overflow: 'hidden' }}>
+                        <div style={{ background: '#ffffff', border: '1px solid #e2e4e9', borderRadius: 12, boxShadow: '0 1px 2px rgba(16,24,40,0.04)', overflow: 'hidden' }}>
                           <div style={{ padding: '14px 16px 15px', borderBottom: '1px solid #e2e4e9', fontSize: 16, fontWeight: 700, letterSpacing: '-.02em' }}>Credit history</div>
                           {clientCredits.map(c => (
                             <div key={c.id} style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) auto', gap: 12, alignItems: 'start', padding: '13px 16px 14px', borderBottom: '1px solid #f1f2f5' }}>
@@ -917,7 +917,7 @@ export default function AdminClients() {
                         </div>
 
                         <div style={{ display: 'flex', flexDirection: 'column', gap: 'clamp(12px,1.5vw,16px)' }}>
-                          <div style={{ background: '#ffffff', border: '1px solid #e2e4e9', borderRadius: 12, overflow: 'hidden' }}>
+                          <div style={{ background: '#ffffff', border: '1px solid #e2e4e9', borderRadius: 12, boxShadow: '0 1px 2px rgba(16,24,40,0.04)', overflow: 'hidden' }}>
                             <div style={{ padding: '14px 16px 15px', borderBottom: '1px solid #e2e4e9', fontSize: 15.5, fontWeight: 700, letterSpacing: '-.02em' }}>Account status</div>
                             {[
                               { k: 'Buying status', v: st0.label, ink: st0.ink },
@@ -930,7 +930,7 @@ export default function AdminClients() {
                               </div>
                             ))}
                           </div>
-                          <div style={{ background: '#ffffff', border: '1px solid #e2e4e9', borderRadius: 12, overflow: 'hidden' }}>
+                          <div style={{ background: '#ffffff', border: '1px solid #e2e4e9', borderRadius: 12, boxShadow: '0 1px 2px rgba(16,24,40,0.04)', overflow: 'hidden' }}>
                             <div style={{ padding: '14px 16px 15px', borderBottom: '1px solid #e2e4e9', fontSize: 15.5, fontWeight: 700, letterSpacing: '-.02em' }}>Terms we gave them</div>
                             {[
                               { k: 'Payment terms', v: 'Net 15' },

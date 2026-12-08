@@ -218,6 +218,14 @@ const addToCart = (product, qty, variation) => {
         return
       }
 
+      // Decrement stock for each ordered product (re-read current stock to avoid acting on a stale cart snapshot)
+      const { data: freshStock } = await supabase.from('products').select('id,stock').in('id', cartItems.map(i => i.id))
+      const stockById = Object.fromEntries((freshStock || []).map(p => [p.id, p.stock]))
+      await Promise.all(cartItems.map(item => {
+        const current = stockById[item.id] ?? item.stock ?? 0
+        return supabase.from('products').update({ stock: Math.max(0, current - item.qty) }).eq('id', item.id)
+      }))
+
       // Create payment request automatically
       await supabase.from('payments').insert([{
         user_id: u.id,

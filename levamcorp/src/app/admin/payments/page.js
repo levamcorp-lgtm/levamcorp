@@ -382,7 +382,7 @@ export default function AdminPayments() {
               })}
             </div>
 
-            <div style={{ background: '#ffffff', border: '1px solid #e2e4e9', borderRadius: 12 }}>
+            <div style={{ background: '#ffffff', border: '1px solid #e2e4e9', borderRadius: 12, boxShadow: '0 1px 2px rgba(16,24,40,0.04)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', padding: '13px 15px 14px', borderBottom: '1px solid #e2e4e9' }}>
                 <span style={{ position: 'relative', flex: '1 1 250px', minWidth: 0 }}>
                   <span style={{ position: 'absolute', left: 12, top: '50%', marginTop: -9, fontFamily: "'JetBrains Mono',monospace", fontSize: 15, color: '#8b909a' }}>⌕</span>

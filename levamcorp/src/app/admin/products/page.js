@@ -490,7 +490,7 @@ export default function AdminProducts() {
               </div>
             </div>
 
-            <div style={{ background: '#ffffff', border: '1px solid #e2e4e9', borderRadius: 12 }}>
+            <div style={{ background: '#ffffff', border: '1px solid #e2e4e9', borderRadius: 12, boxShadow: '0 1px 2px rgba(16,24,40,0.04)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', padding: '13px 15px 14px', borderBottom: '1px solid #e2e4e9' }}>
                 <span style={{ position: 'relative', flex: '1 1 250px', minWidth: 0 }}>
                   <span style={{ position: 'absolute', left: 12, top: '50%', marginTop: -9, fontFamily: "'JetBrains Mono',monospace", fontSize: 15, color: '#8b909a' }}>⌕</span>
@@ -820,7 +820,7 @@ export default function AdminProducts() {
 
       {showAdd && (
         <div role="dialog" aria-modal="true" style={{ position: 'fixed', inset: 0, zIndex: 80, background: 'rgba(22,24,29,.5)', display: 'flex', alignItems: 'flex-start', justifyContent: 'center', padding: 'clamp(10px,3vh,32px) clamp(10px,3vw,30px)', overflowY: 'auto' }}>
-          <div style={{ width: '100%', maxWidth: 1080, background: '#ffffff', border: '1px solid #d9dce2', borderRadius: 14, overflow: 'hidden' }}>
+          <div style={{ width: '100%', maxWidth: 1080, background: '#ffffff', border: '1px solid #d9dce2', borderRadius: 14, overflow: 'hidden', boxShadow: '0 20px 60px rgba(0,0,0,0.2)' }}>
 
             <div style={{ position: 'sticky', top: 0, zIndex: 3, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 14, padding: '16px 20px 17px', borderBottom: '1px solid #e2e4e9', background: '#ffffff' }}>
               <span>

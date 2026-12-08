@@ -10,6 +10,12 @@ const DEFAULT_GOAL = 100000
 const DEFAULT_MARGIN_ALERT = 15
 const ACCENT = '#2F7DF6'
 const DEEP = '#1B5FD1'
+const AVATAR_COLORS = ['#2F7DF6', '#7C3AED', '#0E9A5A', '#B45309', '#DB2777', '#0284C7']
+const initials = (name) => (name || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase() || '?'
+const avatarColor = (name) => { let h = 0; for (const c of (name || '')) h = (h * 31 + c.charCodeAt(0)) >>> 0; return AVATAR_COLORS[h % AVATAR_COLORS.length] }
+const Avatar = ({ name, size = 30 }) => (
+  <span style={{ flex: 'none', width: size, height: size, borderRadius: '50%', background: avatarColor(name), color: '#fff', display: 'grid', placeItems: 'center', fontSize: size * 0.37, fontWeight: 700 }}>{initials(name)}</span>
+)
 
 const NAV_GROUPS_BASE = [
   { label: 'Day to day work', items: [
@@ -407,7 +413,7 @@ export default function AdminDashboard() {
           <div style={{ padding: 'clamp(16px,2.2vw,24px) clamp(14px,2.4vw,28px) clamp(44px,6vh,70px)', display: 'flex', flexDirection: 'column', gap: 'clamp(16px,2vw,22px)' }}>
 
             {/* NEEDS YOUR ATTENTION */}
-            <div style={{ background: '#ffffff', border: '1px solid #e2e4e9', borderRadius: 12, overflow: 'hidden' }}>
+            <div style={{ background: '#ffffff', border: '1px solid #e2e4e9', borderRadius: 12, boxShadow: '0 1px 2px rgba(16,24,40,0.04)', overflow: 'hidden' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 14, flexWrap: 'wrap', padding: '15px 18px 16px', borderBottom: '1px solid #e2e4e9', background: '#fffbf2' }}>
                 <span>
                   <span style={{ display: 'flex', alignItems: 'center', gap: 11, fontSize: 19, fontWeight: 700, letterSpacing: '-.02em' }}>
@@ -444,7 +450,7 @@ export default function AdminDashboard() {
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(232px, 1fr))', gap: 'clamp(12px,1.4vw,16px)' }}>
                 {kpis.map(k => (
-                  <div key={k.k} style={{ background: '#ffffff', border: '1px solid #e2e4e9', borderRadius: 12, padding: '16px 17px 17px' }}>
+                  <div key={k.k} style={{ background: '#ffffff', border: '1px solid #e2e4e9', borderRadius: 12, boxShadow: '0 1px 2px rgba(16,24,40,0.04)', padding: '16px 17px 17px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
                       <span style={{ fontSize: 14, fontWeight: 700, letterSpacing: '-.01em', color: '#16181d' }}>{k.k}</span>
                       <span className="lc-mono" style={{ fontSize: 11.5, fontWeight: 700, padding: '3px 8px 4px', borderRadius: 5, background: k.dBg, color: k.dInk }}>{k.delta}</span>
@@ -463,7 +469,7 @@ export default function AdminDashboard() {
 
             {/* CHART + GOAL/CATEGORY */}
             <div className="adb-chart-cols">
-              <div style={{ background: '#ffffff', border: '1px solid #e2e4e9', borderRadius: 12 }}>
+              <div style={{ background: '#ffffff', border: '1px solid #e2e4e9', borderRadius: 12, boxShadow: '0 1px 2px rgba(16,24,40,0.04)' }}>
                 <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 14, flexWrap: 'wrap', padding: '16px 18px 17px', borderBottom: '1px solid #e2e4e9' }}>
                   <span>
                     <span style={{ display: 'block', fontSize: 18, fontWeight: 700, letterSpacing: '-.02em' }}>How much we sold each month</span>
@@ -498,7 +504,7 @@ export default function AdminDashboard() {
               </div>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: 'clamp(12px,1.4vw,16px)' }}>
-                <div style={{ background: '#ffffff', border: '1px solid #e2e4e9', borderRadius: 12 }}>
+                <div style={{ background: '#ffffff', border: '1px solid #e2e4e9', borderRadius: 12, boxShadow: '0 1px 2px rgba(16,24,40,0.04)' }}>
                   <div style={{ padding: '16px 18px 17px', borderBottom: '1px solid #e2e4e9' }}>
                     <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
                       <span style={{ fontSize: 18, fontWeight: 700, letterSpacing: '-.02em' }}>This month's goal</span>
@@ -523,7 +529,7 @@ export default function AdminDashboard() {
                   </div>
                 </div>
 
-                <div style={{ background: '#ffffff', border: '1px solid #e2e4e9', borderRadius: 12 }}>
+                <div style={{ background: '#ffffff', border: '1px solid #e2e4e9', borderRadius: 12, boxShadow: '0 1px 2px rgba(16,24,40,0.04)' }}>
                   <div style={{ padding: '16px 18px 17px', borderBottom: '1px solid #e2e4e9' }}>
                     <span style={{ display: 'block', fontSize: 18, fontWeight: 700, letterSpacing: '-.02em' }}>What sells the most</span>
                     <span style={{ display: 'block', paddingTop: 5, fontSize: 14, color: '#6b7280' }}>All-time revenue split by product category</span>
@@ -550,7 +556,7 @@ export default function AdminDashboard() {
 
             {/* LATEST ORDERS + APPLICATIONS/ALERTS */}
             <div className="adb-list-cols">
-              <div style={{ background: '#ffffff', border: '1px solid #e2e4e9', borderRadius: 12, minWidth: 0 }}>
+              <div style={{ background: '#ffffff', border: '1px solid #e2e4e9', borderRadius: 12, boxShadow: '0 1px 2px rgba(16,24,40,0.04)', minWidth: 0 }}>
                 <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', padding: '16px 18px 17px', borderBottom: '1px solid #e2e4e9' }}>
                   <span>
                     <span style={{ display: 'block', fontSize: 18, fontWeight: 700, letterSpacing: '-.02em' }}>Latest orders</span>
@@ -571,7 +577,10 @@ export default function AdminDashboard() {
                           <span className="lc-mono" style={{ display: 'block', fontSize: 13, fontWeight: 700, letterSpacing: '-.02em', color: '#16181d' }}>{o.num}</span>
                           <span style={{ display: 'block', paddingTop: 4, fontSize: 12.5, color: '#8b909a' }}>{o.date}</span>
                         </span>
-                        <span style={{ minWidth: 0, fontSize: 15, color: '#16181d', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{o.client}</span>
+                        <span style={{ minWidth: 0, display: 'flex', alignItems: 'center', gap: 9, fontSize: 15, color: '#16181d', overflow: 'hidden' }}>
+                          {o.client !== '—' && <Avatar name={o.client} size={24} />}
+                          <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{o.client}</span>
+                        </span>
                         <span className="lc-mono" style={{ textAlign: 'right', fontSize: 15, fontWeight: 700, letterSpacing: '-.02em', color: o.amtInk }}>{o.total}</span>
                         <span style={{ textAlign: 'right' }}><span style={{ display: 'inline-block', fontSize: 12.5, fontWeight: 700, padding: '4px 9px 5px', borderRadius: 5, background: o.stBg, color: o.stInk }}>{o.status}</span></span>
                       </Link>
@@ -581,7 +590,7 @@ export default function AdminDashboard() {
               </div>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: 'clamp(12px,1.4vw,16px)' }}>
-                <div style={{ background: '#ffffff', border: '1px solid #e2e4e9', borderRadius: 12 }}>
+                <div style={{ background: '#ffffff', border: '1px solid #e2e4e9', borderRadius: 12, boxShadow: '0 1px 2px rgba(16,24,40,0.04)' }}>
                   <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', padding: '16px 18px 17px', borderBottom: '1px solid #e2e4e9' }}>
                     <span>
                       <span style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 18, fontWeight: 700, letterSpacing: '-.02em' }}>
@@ -595,9 +604,12 @@ export default function AdminDashboard() {
                     <div style={{ padding: '1.5rem', fontSize: 13, color: '#8b909a', textAlign: 'center' }}>No pending applications</div>
                   ) : apps.map(a => (
                     <div key={a.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '14px 18px 15px', borderBottom: '1px solid #f1f2f5' }}>
-                      <span style={{ minWidth: 0 }}>
-                        <span style={{ display: 'block', fontSize: 15.5, fontWeight: 700, letterSpacing: '-.015em', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{a.biz}</span>
-                        <span style={{ display: 'block', paddingTop: 4, fontSize: 13.5, color: '#6b7280', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{a.who}</span>
+                      <span style={{ display: 'flex', alignItems: 'center', gap: 11, minWidth: 0 }}>
+                        <Avatar name={a.biz} />
+                        <span style={{ minWidth: 0 }}>
+                          <span style={{ display: 'block', fontSize: 15.5, fontWeight: 700, letterSpacing: '-.015em', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{a.biz}</span>
+                          <span style={{ display: 'block', paddingTop: 4, fontSize: 13.5, color: '#6b7280', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{a.who}</span>
+                        </span>
                       </span>
                       <span style={{ display: 'flex', alignItems: 'center', gap: 10, flex: 'none' }}>
                         <span style={{ fontSize: 13, fontWeight: 700, color: a.ageInk }}>{a.age}</span>
@@ -607,7 +619,7 @@ export default function AdminDashboard() {
                   ))}
                 </div>
 
-                <div style={{ background: '#ffffff', border: '1px solid #e2e4e9', borderRadius: 12 }}>
+                <div style={{ background: '#ffffff', border: '1px solid #e2e4e9', borderRadius: 12, boxShadow: '0 1px 2px rgba(16,24,40,0.04)' }}>
                   <div style={{ padding: '16px 18px 17px', borderBottom: '1px solid #e2e4e9' }}>
                     <span style={{ display: 'block', fontSize: 18, fontWeight: 700, letterSpacing: '-.02em' }}>Problems to watch</span>
                     <span style={{ display: 'block', paddingTop: 5, fontSize: 14, color: '#6b7280' }}>Things that are quietly costing you sales</span>
