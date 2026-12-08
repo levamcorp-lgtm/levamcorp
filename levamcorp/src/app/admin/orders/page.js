@@ -4,6 +4,7 @@ import { useEffect, Suspense } from 'react'
 import Link from 'next/link'
 import { usePathname, useSearchParams } from 'next/navigation'
 import { createClient } from '../../../lib/supabase'
+import JsBarcode from 'jsbarcode'
 
 const ADMIN_EMAILS = ['levamcorp@gmail.com', 'leopoldo@levamcorp.com']
 const ACCENT = '#2F7DF6'
@@ -696,51 +697,70 @@ function AdminOrdersInner() {
     setTimeout(()=>w.print(),600)
   }
 
-  // Portrait, not landscape — "horizontal en vez de vertical" was the actual complaint
-  // after several rounds of guessing at this label. Ported from a 2in-wide x 4in-tall
-  // prototype that was tested and confirmed separately (one page, correct margins, pure
-  // black/white for thermal printing), stacked single-column rather than the 2-column
-  // landscape layout that direction replaced.
+  // Rebuilt after the user sent a real FedEx return label as a reference ("te voy a mandar
+  // un ejemplo a ver si entiendes... ahora entiendes?"): no boxes, no rounded corners, no
+  // colored accents, no fake decorative bars standing in for a barcode — just plain text,
+  // bold where it matters (the recipient, the quantity), thin horizontal rules between
+  // sections, and a real scannable barcode. The barcode is rendered with the `jsbarcode`
+  // package directly onto a detached canvas and embedded as a data: URL, instead of a
+  // <script src="cdn..."> tag inside the printed document — that would need the print
+  // window to reach an external CDN and finish loading before `.print()` fires, which is
+  // both slower and a point of failure a synchronous, already-bundled render doesn't have.
   const printPalletLabel = (order) => {
     const c = clientFor(order)
     const items = order.order_items || []
     const to = shipToFor(order, c)
     const pallets = order.shipment_pallets || 1
     const totalUnits = items.reduce((s,i)=>s+(parseInt(i.quantity)||0),0)
-    const shown = items.slice(0,2)
-    const extra = items.length - shown.length
-    const productHtml = shown.map(it=>it.product_name).join('<br/>') + (extra>0?`<br/>+${extra} more item${extra>1?'s':''}`:'') || 'See delivery note'
-    const BAR_WIDTHS = [2,1,3,1,2,4,1,2,1,5,2,1,3,1,2,1,4,2,1,3,1,2,5,1,2,1,3,2,1,4,1,2,3,1,2,1,5,2,1,3]
-    const barcode = BAR_WIDTHS.map((w,i)=>`<div style="width:${w}px;background:#08090b;margin-right:0.9px;height:${50+((i*37)%50)}%"></div>`).join('')
-    const labelHtml = (n) => `<div style="width:2in;height:4in;background:#fff;border:1.6px solid #08090b;padding:0.125in;display:flex;flex-direction:column;gap:0.035in;font-family:Helvetica,Arial,sans-serif;color:#08090b;box-sizing:border-box;page-break-after:always">
-        <div style="background:#08090b;border-radius:3px;padding:0.04in 0;text-align:center"><img src="https://www.levamcorp.com/levamcorp-logo_1.png" style="height:0.19in;filter:brightness(0) invert(1)" alt="Levam Corp" /></div>
-        <div style="font-family:monospace;font-size:5.8px;letter-spacing:0.3px;line-height:1.25;color:#08090b;text-align:center"><b>FROM</b> Levam Corp Distributors<br/>6315 NW 99th Ave, Doral, FL 33178</div>
-        <div style="border:1.3px solid #08090b;border-radius:3px;padding:0.035in 0.08in 0.045in">
-          <span style="font-family:monospace;font-size:6.3px;font-weight:700;letter-spacing:1px;color:#08090b;text-transform:uppercase;display:block">Ship To</span>
-          <div style="font-weight:700;line-height:1.15;margin-top:2px;font-size:10.5px">${to.name}${to.attn?`<br/>Attn: ${to.attn}`:''}<br/>${to.address||''}</div>
+    const productLine = items.map(it=>it.product_name).join('; ') || 'See delivery note'
+
+    const canvas = document.createElement('canvas')
+    JsBarcode(canvas, order.order_number, { format: 'CODE128', displayValue: true, fontSize: 13, height: 46, margin: 0, textMargin: 4 })
+    const barcodeSrc = canvas.toDataURL('image/png')
+
+    const labelHtml = (n) => `<div style="width:4in;height:6in;padding:0.2in;display:flex;flex-direction:column;font-family:Helvetica,Arial,sans-serif;color:#000;box-sizing:border-box;page-break-after:always">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <img src="https://www.levamcorp.com/levamcorp-logo_1.png" style="height:0.4in;width:auto" alt="Levam Corp" />
+          <span style="font-size:10px;font-weight:700;letter-spacing:1.5px;color:#6b7280;text-transform:uppercase">Pallet Label</span>
         </div>
-        <div style="flex:1;min-height:0.78in;border:1.3px solid #08090b;border-radius:3px;padding:0.035in 0.08in 0.045in;overflow:hidden">
-          <span style="font-family:monospace;font-size:6.3px;font-weight:700;letter-spacing:1px;color:#08090b;text-transform:uppercase;display:block">Product</span>
-          <div style="font-weight:700;line-height:1.18;margin-top:2px;font-size:8px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical">${productHtml}</div>
+        <hr style="border:none;border-top:2.2px solid #000;margin:0.12in 0 0.1in" />
+        <div style="font-size:11px;line-height:1.35"><b>FROM:</b> Levam Corp Distributors<br/>6315 NW 99th Ave<br/>Doral, FL 33178<br/>US &middot; (786) 878-4122</div>
+        <hr style="border:none;border-top:1.6px solid #000;margin:0.1in 0" />
+        <div style="display:flex">
+          <span style="font-size:15px;font-weight:700;margin-right:6px">TO</span>
+          <div style="font-size:17px;font-weight:700;line-height:1.32">
+            <div>${to.name}</div>
+            ${to.attn ? `<div style="font-size:15px">Attn: ${to.attn}</div>` : ''}
+            <div>${to.address || ''}</div>
+            ${to.phone ? `<div style="font-size:13px;font-weight:400;margin-top:2px">${to.phone}</div>` : ''}
+          </div>
         </div>
-        <div style="border:1.3px solid #08090b;border-radius:3px;padding:0.035in 0.08in 0.045in"><span style="font-family:monospace;font-size:6.3px;font-weight:700;letter-spacing:1px;color:#08090b;text-transform:uppercase;display:block">Quantity</span><div style="font-weight:700;margin-top:2px;font-size:17px">${totalUnits} units</div></div>
-        <div style="border:1.3px solid #08090b;border-radius:3px;padding:0.025in 0.08in 0.035in"><span style="font-family:monospace;font-size:6.3px;font-weight:700;letter-spacing:1px;color:#08090b;text-transform:uppercase;display:block">Pallet</span><div style="font-weight:700;margin-top:2px;font-size:9.5px">${n} of ${pallets}</div></div>
-        <div style="border:1.3px solid #08090b;border-radius:3px;padding:0.025in 0.08in 0.035in"><span style="font-family:monospace;font-size:6.3px;font-weight:700;letter-spacing:1px;color:#08090b;text-transform:uppercase;display:block">Date</span><div style="font-weight:700;margin-top:2px;font-size:9.5px">${fmt(new Date())}</div></div>
-        <div style="border:1.3px solid #08090b;border-radius:3px;padding:0.025in 0.08in 0.035in"><span style="font-family:monospace;font-size:6.3px;font-weight:700;letter-spacing:1px;color:#08090b;text-transform:uppercase;display:block">PO / Order #</span><div style="font-weight:700;margin-top:2px;font-size:8.5px">${order.order_number}</div></div>
-        <div style="display:flex;flex-direction:column;align-items:center;gap:0.03in;border-top:1.3px solid #08090b;padding-top:0.04in">
-          <div style="display:flex;align-items:flex-end;height:0.22in">${barcode}</div>
-          <div style="font-family:monospace;font-size:6.5px;font-weight:700;letter-spacing:0.8px;color:#08090b;border:1.2px solid #08090b;border-radius:3px;padding:2px 7px;text-transform:uppercase">Handle with care</div>
+        <hr style="border:none;border-top:1.6px solid #000;margin:0.1in 0" />
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:2px 14px;font-size:11px">
+          <div>ORDER: ${order.order_number}</div>
+          <div>DATE: ${fmt(new Date())}</div>
+          <div>SHIP VIA: ${order.shipment_notes || 'Freight / LTL'}</div>
+        </div>
+        <hr style="border:none;border-top:1.6px solid #000;margin:0.1in 0" />
+        <div style="font-size:11px;line-height:1.4"><b>CONTENTS:</b> ${productLine}</div>
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:0.08in">
+          <div><span style="font-size:9.5px;font-weight:700;letter-spacing:1px;color:#6b7280;text-transform:uppercase;display:block">Quantity</span><span style="font-size:22px;font-weight:700">${totalUnits} units</span></div>
+          <div style="text-align:right"><span style="font-size:9.5px;font-weight:700;letter-spacing:1px;color:#6b7280;text-transform:uppercase;display:block">Pallet</span><span style="font-size:22px;font-weight:700">${n} of ${pallets}</span></div>
+        </div>
+        <div style="margin-top:auto">
+          <hr style="border:none;border-top:1.6px solid #000;margin:0.1in 0" />
+          <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:13px;font-weight:700">ORDER #</span><span style="font-size:24px;font-weight:700;letter-spacing:1px">${order.order_number.slice(-4)}</span></div>
+          <div style="text-align:center;margin-top:0.1in"><img src="${barcodeSrc}" style="width:100%;height:auto" /></div>
         </div>
       </div>`
     const html = `<!DOCTYPE html><html><head><title>Pallet Label ${order.order_number}</title><style>
-      @page{size:2in 4in;margin:0}
+      @page{size:4in 6in;margin:0}
       body{margin:0}
-      @media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
     </style></head><body>${Array.from({length:pallets},(_,i)=>labelHtml(i+1)).join('')}</body></html>`
     const w = window.open('','_blank')
     w.document.write(html)
     w.document.close()
-    setTimeout(()=>w.print(),600)
+    setTimeout(()=>w.print(),400)
   }
 
   const printCreditCardAuth = (order) => {
