@@ -105,6 +105,7 @@ export default function Dashboard() {
   const [user,        setUser]        = useState(null)
   const [orders,      setOrders]      = useState([])
   const [client,      setClient]      = useState(null)
+  const [credits,     setCredits]     = useState([])
   const [loading,     setLoading]     = useState(true)
   const [metricHover, setMetricHover] = useState(-1)
   const [scHover,     setScHover]     = useState(-1)
@@ -126,6 +127,10 @@ export default function Dashboard() {
         .order('submitted_at', { ascending: false }).limit(10)
       setOrders(o || [])
       setClient(cl || null)
+      if (cl?.id) {
+        const { data: cr } = await sb.from('client_credits').select('*').eq('client_id', cl.id).order('created_at', { ascending: false })
+        setCredits(cr || [])
+      }
       setLoading(false)
     })
   }, [])
@@ -146,6 +151,9 @@ export default function Dashboard() {
 
   const money = (n) => '$' + (parseFloat(n) || 0).toLocaleString('en-US', { minimumFractionDigits: 0 })
   const fmtDate = (d) => d ? new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '—'
+
+  const availableCredits = credits.filter(c => !c.applied_order_id)
+  const availableCredit  = availableCredits.reduce((s, c) => s + parseFloat(c.amount || 0), 0)
 
   const metrics = [
     { code:'ORD', label:'Total orders',    value:totalOrders,            unit:'all time',  note:'Since first order' },
@@ -211,6 +219,22 @@ export default function Dashboard() {
               Browse catalog {IC.arrow}
             </Link>
           </div>
+
+          {/* ACCOUNT CREDIT */}
+          {availableCredit > 0 && (
+            <div className="lc-mono" style={{ display:'flex', alignItems:'center', justifyContent:'space-between', gap:14, flexWrap:'wrap', marginBottom:'clamp(18px,3vh,26px)', padding:'16px 18px', background:'#08090B', color:'#F5F2E9', border:'1px solid rgba(8,9,11,0.85)' }}>
+              <span style={{ display:'flex', alignItems:'center', gap:12 }}>
+                <span style={{ width:11, height:11, border:'1px solid #F5F2E9', borderLeft:`3px solid ${ACCENT}`, display:'inline-block', flex:'none' }}/>
+                <span>
+                  <span style={{ fontSize:9, letterSpacing:'0.2em', textTransform:'uppercase', color:'#8F8C85', display:'block', paddingBottom:4 }}>Account credit</span>
+                  <span className="lc-display" style={{ fontFamily:"'Space Grotesk',-apple-system,sans-serif", fontSize:'clamp(20px,2.4vw,26px)', fontWeight:400, letterSpacing:'-0.02em', color:'#F5F2E9' }}>{money(availableCredit)} available</span>
+                </span>
+              </span>
+              <span style={{ fontSize:9.5, letterSpacing:'0.14em', textTransform:'uppercase', color:'#8F8C85', maxWidth:360, textAlign:'right' }}>
+                {availableCredits[0]?.reason ? `${availableCredits[0].reason}${availableCredits.length>1?` + ${availableCredits.length-1} more`:''} — ` : ''}applied by your rep on your next order
+              </span>
+            </div>
+          )}
 
           {/* MANIFEST · ACCOUNT METRICS */}
           <div style={{ background:'#F7F5EE', border:'1px solid rgba(8,9,11,0.85)' }}>

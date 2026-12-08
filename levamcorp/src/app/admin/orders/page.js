@@ -149,6 +149,8 @@ function AdminOrdersInner() {
   const [clients,  setClients]  = useState([])
   const [products, setProducts] = useState([])
   const [payments, setPayments] = useState([])
+  const [credits,  setCredits]  = useState([])
+  const [applyingCredit, setApplyingCredit] = useState(false)
   const [loading, setLoading] = useState(true)
   const [sidebarOpen, setSidebarOpen] = useState(true)
   const [sel,     setSel]     = useState(null)
@@ -201,17 +203,43 @@ function AdminOrdersInner() {
 
   const reload = async (sb) => {
     sb = sb || createClient()
-    const [{ data: o }, { data: c }, { data: p }, { data: pay }] = await Promise.all([
+    const [{ data: o }, { data: c }, { data: p }, { data: pay }, { data: cr }] = await Promise.all([
       sb.from('orders').select('*, order_items(*)').order('submitted_at',{ascending:false}),
       sb.from('clients').select('*'),
       sb.from('products').select('id,name,sku,price,cost_price,image_url').order('name'),
       sb.from('payments').select('*').order('created_at',{ascending:false}),
+      sb.from('client_credits').select('*').order('created_at',{ascending:false}),
     ])
     setOrders(o||[])
     setClients(c||[])
     setProducts(p||[])
     setPayments(pay||[])
+    setCredits(cr||[])
     setLoading(false)
+  }
+
+  const applyCreditToOrder = async (credit, order) => {
+    if (applyingCredit) return
+    setApplyingCredit(true)
+    const sb = createClient()
+    const { data: row, error } = await sb.from('client_credits')
+      .update({ applied_order_id: order.id, applied_at: new Date().toISOString() })
+      .eq('id', credit.id).select().single()
+    if (error) { alert(`Couldn't apply the credit: ${error.message}`); setApplyingCredit(false); return }
+    setCredits(prev => prev.map(c => c.id === row.id ? row : c))
+    setApplyingCredit(false)
+  }
+
+  const unapplyCredit = async (credit) => {
+    if (applyingCredit) return
+    setApplyingCredit(true)
+    const sb = createClient()
+    const { data: row, error } = await sb.from('client_credits')
+      .update({ applied_order_id: null, applied_at: null })
+      .eq('id', credit.id).select().single()
+    if (error) { alert(`Couldn't undo: ${error.message}`); setApplyingCredit(false); return }
+    setCredits(prev => prev.map(c => c.id === row.id ? row : c))
+    setApplyingCredit(false)
   }
 
   const addOrderItem = async () => {
@@ -1093,6 +1121,31 @@ function AdminOrdersInner() {
                   <button type="button" onClick={() => printPalletLabel(sel)} style={{ flex: '1 1 160px', textAlign: 'center', padding: '11px 13px 12px', borderRadius: 9, border: '1px solid #d9dce2', color: '#47505e', fontSize: 13.5, fontWeight: 700, background: '#ffffff', cursor: 'pointer' }}>↓ Pallet Label{(sel.shipment_pallets||1) > 1 ? ` (${sel.shipment_pallets})` : ''}</button>
                   <button type="button" onClick={() => printCreditCardAuth(sel)} style={{ flex: '1 1 160px', textAlign: 'center', padding: '11px 13px 12px', borderRadius: 9, border: '1px solid #d9dce2', color: '#47505e', fontSize: 13.5, fontWeight: 700, background: '#ffffff', cursor: 'pointer' }}>↓ CC Authorization</button>
                 </div>
+                {(() => {
+                  const clientCredits = selClient ? credits.filter(c => c.client_id === selClient.id) : []
+                  const appliedHere = clientCredits.filter(c => c.applied_order_id === sel.id)
+                  const available = clientCredits.filter(c => !c.applied_order_id)
+                  if (!clientCredits.length) return null
+                  return (
+                    <div style={{ marginTop: 13 }}>
+                      <div style={{ fontSize: 12, fontWeight: 700, color: '#8b909a', paddingBottom: 7 }}>Client credit</div>
+                      {appliedHere.map(c => (
+                        <div key={c.id} style={{ display: 'flex', alignItems: 'center', gap: 10, background: '#f3faf5', border: '1px solid #cfe8d7', borderRadius: 9, padding: '10px 13px', marginBottom: 7 }}>
+                          <span style={{ fontSize: 13.5, fontWeight: 700, color: '#166534' }}>✓ {money(c.amount)} applied to this order</span>
+                          <span style={{ fontSize: 12.5, color: '#47505e' }}>— {c.reason}</span>
+                          <button type="button" onClick={() => unapplyCredit(c)} disabled={applyingCredit} style={{ marginLeft: 'auto', border: 'none', background: 'transparent', color: '#166534', fontSize: 12.5, fontWeight: 700, cursor: applyingCredit ? 'not-allowed' : 'pointer', textDecoration: 'underline' }}>Undo</button>
+                        </div>
+                      ))}
+                      {available.map(c => (
+                        <div key={c.id} style={{ display: 'flex', alignItems: 'center', gap: 10, background: '#ffffff', border: '1px solid #d9dce2', borderRadius: 9, padding: '10px 13px', marginBottom: 7 }}>
+                          <span style={{ fontSize: 13.5, fontWeight: 700, color: '#16181d' }}>{money(c.amount)} available</span>
+                          <span style={{ fontSize: 12.5, color: '#47505e' }}>— {c.reason}</span>
+                          <button type="button" onClick={() => applyCreditToOrder(c, sel)} disabled={applyingCredit} style={{ marginLeft: 'auto', border: 'none', borderRadius: 7, background: ACCENT, color: '#fff', fontSize: 12.5, fontWeight: 700, padding: '6px 11px 7px', cursor: applyingCredit ? 'not-allowed' : 'pointer' }}>Apply to this order</button>
+                        </div>
+                      ))}
+                    </div>
+                  )
+                })()}
                 {sel.status !== 'cancelled' && sel.status !== 'completed' && (
                   <button type="button" onClick={() => updateStatus(sel.id, 'cancelled')} style={{ display: 'block', width: '100%', marginTop: 9, textAlign: 'center', padding: '11px 15px 12px', borderRadius: 9, border: '1px solid #f3c9c9', color: '#991b1b', fontSize: 14, fontWeight: 700, background: '#ffffff', cursor: 'pointer' }}>Cancel this order</button>
                 )}
