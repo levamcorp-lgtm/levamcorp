@@ -148,6 +148,10 @@ export default function AdminClients() {
   const [authUserForm, setAuthUserForm] = useState({ name: '', email: '' })
   const [creatingAuthUser, setCreatingAuthUser] = useState(false)
   const [authAddedFor, setAuthAddedFor] = useState(null)
+  const [credits, setCredits] = useState([])
+  const [creditForm, setCreditForm] = useState({ amount: '', reason: '' })
+  const [issuingCredit, setIssuingCredit] = useState(false)
+  const [creditIssuedFor, setCreditIssuedFor] = useState(null)
   const [fixingLogin, setFixingLogin] = useState(null)
   const [fixedLoginFor, setFixedLoginFor] = useState(null)
   // null = still checking; otherwise a Set of client ids with no real Supabase Auth
@@ -164,14 +168,16 @@ export default function AdminClients() {
     const supabase = createClient()
     supabase.auth.getUser().then(async ({ data }) => {
       if (!data.user || !ADMIN_EMAILS.includes(data.user.email)) { window.location.href = '/admin'; return }
-      const [{ data: clientsData }, { data: ordersData }, { data: authUsersData }] = await Promise.all([
+      const [{ data: clientsData }, { data: ordersData }, { data: authUsersData }, { data: creditsData }] = await Promise.all([
         supabase.from('clients').select('*').order('id', { ascending: false }),
         supabase.from('orders').select('*, order_items(*)').order('submitted_at', { ascending: false }),
         supabase.from('client_users').select('*').order('created_at', { ascending: false }),
+        supabase.from('client_credits').select('*').order('created_at', { ascending: false }),
       ])
       setClients(clientsData || [])
       setOrders(ordersData || [])
       setAuthorizedUsers(authUsersData || [])
+      setCredits(creditsData || [])
       setLoading(false)
 
       // `clients.user_id` is unset for most clients regardless of whether their login
@@ -250,6 +256,28 @@ export default function AdminClients() {
     const { error } = await supabase.from('client_users').delete().eq('id', authUser.id)
     if (error) { alert(`Couldn't remove access: ${error.message}`); return }
     setAuthorizedUsers(prev => prev.filter(u => u.id !== authUser.id))
+  }
+
+  const issueCredit = async (client) => {
+    const amount = parseFloat(creditForm.amount)
+    if (!amount || amount <= 0) { alert('Enter an amount greater than $0.'); return }
+    if (!creditForm.reason.trim()) { alert('Add a short reason — the client sees this in their email.'); return }
+    setIssuingCredit(true)
+    const supabase = createClient()
+    const { data: row, error } = await supabase.from('client_credits').insert([{
+      client_id: client.id, amount, reason: creditForm.reason.trim(),
+    }]).select().single()
+    if (error) { alert(`Couldn't create the credit: ${error.message}`); setIssuingCredit(false); return }
+    setCredits(prev => [row, ...prev])
+    setCreditForm({ amount: '', reason: '' })
+    setCreditIssuedFor(client.id)
+    setTimeout(() => setCreditIssuedFor(prev => prev === client.id ? null : prev), 4000)
+    const emailRes = await fetch('/api/send-credit-email', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: client.email, contactName: client.contact_name, businessName: client.business_name, amount, reason: row.reason }),
+    }).catch(() => null)
+    if (!emailRes || !emailRes.ok) alert('Credit created, but the notification email failed to send. Let them know manually.')
+    setIssuingCredit(false)
   }
 
   // Repairs a client approved before the approve-application fix: a real `clients` row
@@ -498,10 +526,13 @@ export default function AdminClients() {
             const mailHref = `mailto:${sel.email}?subject=${encodeURIComponent('Levam Corp Distributors — ' + sel.business_name)}`
             const hasOrders = selProfile.orders.length > 0
             const dormant = selProfile.activity === 'dormant'
+            const clientCredits = credits.filter(c => c.client_id === sel.id)
+            const availableCredit = clientCredits.filter(c => !c.applied_order_id).reduce((s, c) => s + parseFloat(c.amount || 0), 0)
 
             const rtabDefs = [
               { key: 'Info', label: 'Business info' }, { key: 'Orders', label: 'Orders' },
-              { key: 'Docs', label: 'Documents' }, { key: 'Activity', label: 'History' }, { key: 'Access', label: 'Access & terms' },
+              { key: 'Docs', label: 'Documents' }, { key: 'Activity', label: 'History' },
+              { key: 'Credits', label: 'Credits' }, { key: 'Access', label: 'Access & terms' },
             ]
 
             const kpis = [
@@ -574,7 +605,12 @@ export default function AdminClients() {
                   <div style={{ display: 'flex', gap: 4, paddingTop: 14, overflowX: 'auto' }}>
                     {rtabDefs.map(t => {
                       const on = rtab === t.key
-                      return <button key={t.key} type="button" onClick={() => setRtab(t.key)} style={{ flex: 'none', border: 0, borderBottom: `3px solid ${on ? ACCENT : 'transparent'}`, background: 'transparent', cursor: 'pointer', padding: '9px 12px 11px', fontSize: 14.5, fontWeight: on ? 700 : 500, color: on ? '#16181d' : '#6b7280', whiteSpace: 'nowrap' }}>{t.label}</button>
+                      return (
+                        <button key={t.key} type="button" onClick={() => setRtab(t.key)} style={{ flex: 'none', display: 'flex', alignItems: 'center', gap: 6, border: 0, borderBottom: `3px solid ${on ? ACCENT : 'transparent'}`, background: 'transparent', cursor: 'pointer', padding: '9px 12px 11px', fontSize: 14.5, fontWeight: on ? 700 : 500, color: on ? '#16181d' : '#6b7280', whiteSpace: 'nowrap' }}>
+                          {t.label}
+                          {t.key === 'Credits' && availableCredit > 0 && <span style={{ fontSize: 11.5, fontWeight: 700, padding: '2px 7px 3px', borderRadius: 999, background: '#dcfce7', color: '#166534' }}>{fmtMoney(availableCredit)}</span>}
+                        </button>
+                      )
                     })}
                   </div>
                 </div>
@@ -727,6 +763,51 @@ export default function AdminClients() {
                           <span style={{ fontSize: 12.5, color: '#8b909a', whiteSpace: 'nowrap' }}>{fmtDateShort(e.when)}</span>
                         </div>
                       ))}
+                    </div>
+                  )}
+
+                  {rtab === 'Credits' && (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'clamp(12px,1.5vw,16px)' }}>
+                      <div style={{ display: 'grid', gridTemplateColumns: '26px minmax(0,1fr) auto', gap: 12, alignItems: 'center', background: availableCredit > 0 ? '#f3faf5' : '#f7f8fa', border: `1px solid ${availableCredit > 0 ? '#cfe8d7' : '#e2e4e9'}`, borderRadius: 11, padding: '14px 16px 15px' }}>
+                        <span style={{ display: 'grid', placeItems: 'center', width: 24, height: 24, borderRadius: 6, background: availableCredit > 0 ? '#16a34a' : '#8b909a', color: '#fff', fontSize: 12, fontWeight: 700 }}>$</span>
+                        <span>
+                          <span style={{ display: 'block', fontSize: 15, fontWeight: 700, color: availableCredit > 0 ? '#166534' : '#47505e' }}>{availableCredit > 0 ? `${fmtMoney(availableCredit)} available` : 'No credit on file'}</span>
+                          <span style={{ display: 'block', paddingTop: 4, fontSize: 13.5, color: '#47505e' }}>{availableCredit > 0 ? `${sel.contact_name || 'They'} can see this in their portal — apply it from the order's detail page in Orders.` : 'Issue one below for damaged units, a shortage, or anything else that needs making right.'}</span>
+                        </span>
+                      </div>
+
+                      <div style={{ background: '#ffffff', border: '1px solid #cfe0fb', borderRadius: 12, overflow: 'hidden' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '14px 16px 15px', borderBottom: '1px solid #cfe0fb', background: '#f2f7ff', borderLeft: `5px solid ${ACCENT}` }}>
+                          <span className="lc-mono" style={{ display: 'grid', placeItems: 'center', width: 24, height: 24, borderRadius: 6, background: ACCENT, color: '#fff', fontSize: 13, fontWeight: 700 }}>+</span>
+                          <span>
+                            <span style={{ display: 'block', fontSize: 15.5, fontWeight: 700, letterSpacing: '-.02em', color: DEEP }}>Issue a credit</span>
+                            <span style={{ display: 'block', paddingTop: 3, fontSize: 13.5, color: '#6b7280' }}>They get an email right away saying why and how much</span>
+                          </span>
+                        </div>
+                        <div style={{ padding: '15px 16px 17px' }}>
+                          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 8 }}>
+                            <input type="number" min="0" step="0.01" value={creditForm.amount} onChange={e => setCreditForm(f => ({ ...f, amount: e.target.value }))} placeholder="Amount (USD)" style={{ padding: '11px 12px', border: '1px solid #d9dce2', borderRadius: 8, fontSize: 14, fontFamily: 'inherit', boxSizing: 'border-box' }} />
+                            <input value={creditForm.reason} onChange={e => setCreditForm(f => ({ ...f, reason: e.target.value }))} placeholder="Reason — e.g. 12 units arrived damaged" style={{ gridColumn: 'span 2', padding: '11px 12px', border: '1px solid #d9dce2', borderRadius: 8, fontSize: 14, fontFamily: 'inherit', boxSizing: 'border-box' }} />
+                          </div>
+                          <button type="button" onClick={() => issueCredit(sel)} disabled={issuingCredit || !creditForm.amount || !creditForm.reason.trim()} style={{ marginTop: 10, width: '100%', padding: '12px 15px 13px', borderRadius: 9, background: issuingCredit || !creditForm.amount || !creditForm.reason.trim() ? '#c9ced6' : ACCENT, color: '#ffffff', fontSize: 14, fontWeight: 700, border: 'none', cursor: issuingCredit || !creditForm.amount || !creditForm.reason.trim() ? 'not-allowed' : 'pointer' }}>{issuingCredit ? 'Creating…' : '+ Issue credit & notify client'}</button>
+                          {creditIssuedFor === sel.id && <div style={{ marginTop: 10, padding: '9px 12px', background: '#f3faf5', border: '1px solid #cfe8d7', borderRadius: 8, fontSize: 12.5, color: '#166534' }}>✓ Credit created and the client was emailed.</div>}
+                        </div>
+                      </div>
+
+                      {clientCredits.length > 0 && (
+                        <div style={{ background: '#ffffff', border: '1px solid #e2e4e9', borderRadius: 12, overflow: 'hidden' }}>
+                          <div style={{ padding: '14px 16px 15px', borderBottom: '1px solid #e2e4e9', fontSize: 16, fontWeight: 700, letterSpacing: '-.02em' }}>Credit history</div>
+                          {clientCredits.map(c => (
+                            <div key={c.id} style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) auto', gap: 12, alignItems: 'start', padding: '13px 16px 14px', borderBottom: '1px solid #f1f2f5' }}>
+                              <span>
+                                <span style={{ display: 'block', fontSize: 14.5, fontWeight: 700 }}>{fmtMoney(c.amount)} — {c.reason}</span>
+                                <span style={{ display: 'block', paddingTop: 3, fontSize: 12.5, color: '#8b909a' }}>{fmtDateShort(c.created_at)}{c.applied_order_id ? ` · applied to an order` : ''}</span>
+                              </span>
+                              <span style={{ fontSize: 12, fontWeight: 700, padding: '3px 8px 4px', borderRadius: 5, background: c.applied_order_id ? '#f1f2f5' : '#dcfce7', color: c.applied_order_id ? '#6b7280' : '#166534', whiteSpace: 'nowrap' }}>{c.applied_order_id ? 'Used' : 'Available'}</span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
                     </div>
                   )}
 
